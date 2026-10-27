@@ -1,0 +1,371 @@
+/* The vLLM mock-up (/work/vllm/) in ASCII mode (html.ascii): the grid itself is src/ascii/tui.css,
+ * imported first; here the app on it. The page keeps its shape (a slim bar, the app filling the
+ * window, its panels scrolling inside it), but every width is in cells and every height in rows, the
+ * panels, tiles, cards, charts and dialogs are boxes framed in box-drawing characters (vllm-demo.ts
+ * frames them as they come and go), and the borders, radii, pills, dots, icons and bars of the
+ * normal look become characters. Linked after styles.css; nothing here applies when the mode is off. */
+
+@import "../ascii/tui.css";
+
+/* ---------- the palette: the site's terminal one, not the mock-up's blue ---------- */
+/* The page sets its own tokens on <body> (demo.css), which would win over the mode's on <html>:
+ * here they are the mode's again, and the mock-up's own follow them. */
+html.ascii :is(.vd-page, .vdemo) {
+  --bg: #07090a; --surface: rgba(11 15 13 / 0.92); --border: #26302a; --text: #c9d4c5; --text-muted: #8f9c90; --text-faint: #6b7a6e;
+  --accent: #7ee08f; --attack: #ff6a5f; --role-entry: #6fd3e8; --role-lab: #c08af2;
+  --vd-bg: var(--bg); --vd-panel: var(--bg); --vd-card: var(--bg); --vd-raise: #10150f; --vd-line: #26302a; --vd-line-2: #3a463e;
+  --vd-text: var(--text); --vd-muted: var(--text-muted); --vd-faint: var(--text-faint);
+  --vd-accent: var(--accent); --vd-accent-ink: #07090a; --vd-accent-bg: rgba(126 224 143 / 0.12);
+  --vd-good: #7ee08f; --vd-good-bg: transparent; --vd-warn: #f5bd4f; --vd-warn-bg: transparent; --vd-bad: #ff6a5f; --vd-bad-bg: transparent; --vd-danger: #ff6a5f;
+  --vd-s0: #6fd3e8; --vd-s1: #ff9a5f; --vd-mono: var(--font-mono);
+}
+
+/* ---------- everything on the line ---------- */
+html.ascii .vd-page :is(.vdemo, .vd-dialog, .vd-sitebar) :is(*, *::before, *::after) { font-size: var(--cell); line-height: var(--row); letter-spacing: 0; }
+html.ascii .vd-page :is(.vdemo, .vd-dialog) :is(p, h2, h3, h4, ul, ol, dl, dd, figure, fieldset) { margin: 0; }
+html.ascii .vd-page :is(.vdemo, .vd-dialog) :is(.vd-h, h3, h4) { font-weight: 700; }
+html.ascii .vd-page :is(.vdemo, .vd-dialog) :focus-visible { outline: 0; background: var(--accent); color: var(--accent-ink); }
+html.ascii .vd-page code { padding: 0; background: none; }
+/* The normal look's icons are drawings; here a control that was only an icon says what it is. */
+html.ascii .vd-page .vd-ico { display: none; }
+html.ascii .vd-page .vd-faint { color: var(--vd-faint); }
+
+/* ---------- the page: the slim bar, then the app ---------- */
+html.ascii body.vd-page { background: transparent; }
+/* One row (three on a phone), a dashed rule under it in a row of its own. */
+html.ascii .vd-sitebar { gap: 0 calc(2 * var(--cw)); align-items: baseline; min-height: 0; padding: var(--row) calc(2 * var(--cw)); border: 0; font: inherit;
+  background: repeating-linear-gradient(90deg, var(--frame) 0 5px, transparent 5px 8px) left 0 bottom calc(var(--row) / 2) / 100% 1px no-repeat var(--bg); }
+html.ascii .vd-sitebar__home { font-weight: 700; color: var(--text); }
+html.ascii .vd-sitebar__home:hover { background: none; color: var(--accent); }
+html.ascii .vd-sitebar__dot { color: var(--accent); }
+html.ascii .vd-sitebar__note { color: var(--text-muted); }
+html.ascii .vd-sitebar__about { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; }
+html.ascii .vd-sitebar__about::before { content: "[ "; color: var(--text-faint); } html.ascii .vd-sitebar__about::after { content: " ]"; color: var(--text-faint); }
+html.ascii .vd-sitebar__about:hover, html.ascii .vd-sitebar__about:focus-visible { background: var(--accent); color: var(--accent-ink); outline: 0; }
+@media (max-width: 560px) { html.ascii .vd-sitebar__note { font-size: var(--cell); } }
+
+/* The app: the figure's columns, centred on the page's axis on whole cells. */
+html.ascii .vd-main { display: block; }
+html.ascii .vdemo--full { width: calc(var(--fig) * var(--cw)); height: 100%; margin: 0 0 0 calc(var(--fig-left) * var(--cw)); padding: var(--row) 0 0; border: 0; background: none; font: inherit; }
+html.ascii .vdemo--full .vd-panels { margin: 0; padding: 0 0 calc(2 * var(--row)); scrollbar-width: thin; scrollbar-color: var(--frame) transparent; }
+html.ascii .vdemo--full .vd-top { margin: 0 0 var(--row); }
+
+/* ---------- top, tabs, status line ---------- */
+html.ascii .vd-top { gap: 0 calc(2 * var(--cw)); align-items: baseline; }
+html.ascii .vd-brand { gap: 0; align-items: baseline; }
+html.ascii .vdemo h1.vd-title { font-size: calc(var(--cell) * 2); line-height: calc(2 * var(--row)); color: var(--accent); }
+html.ascii .vd-top__tools { gap: calc(2 * var(--cw)); align-items: baseline; }
+html.ascii .vd-clock { min-width: calc(8 * var(--cw)); color: var(--text-muted); }
+/* The tabs: a row of names, the shown one inverted; they wrap on a phone, never scroll. */
+html.ascii .vd-tabs { flex-wrap: wrap; gap: 0 calc(2 * var(--cw)); padding: 0; border: 0; background: none; overflow: visible; }
+html.ascii .vd-tab { padding: 0 var(--cw); border: 0; background: none; color: var(--text-muted); font: inherit; }
+html.ascii .vd-tab:hover { color: var(--text); }
+html.ascii .vd-tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: none; font-weight: 700; }
+html.ascii .vd-status, html.ascii .vdemo--full .vd-status { height: calc(2 * var(--row)); margin: var(--row) 0 !important; padding: 0; border: 0; color: var(--text-muted); }
+html.ascii .vd-status::before { content: "> "; color: var(--text-faint); }
+html.ascii .vd-status[data-level="info"]::before { color: var(--accent); }
+html.ascii .vd-status[data-level="warn"] { color: var(--vd-warn); }
+html.ascii .vd-status[data-level="error"] { color: var(--vd-bad); }
+html.ascii .vd-tabpanel { gap: var(--row); min-height: 0; }
+
+/* ---------- boxes: panels, tiles, cards, charts (framed by vllm-demo.ts) ---------- */
+/* Their frame's title is their heading, which steps back for screen readers only. */
+html.ascii .vd-boxed-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html.ascii :is(.vd-panel, .vd-tile, .vd-card, .vd-chart, .vd-tilestat, .vd-dl__item, .vd-conflict__item).tui-box { padding: var(--row) calc(2 * var(--cw)); border: 0; background: var(--bg); }
+html.ascii .vd-h { gap: 0 var(--cw); margin: 0 0 var(--row); }
+html.ascii .vd-row { gap: var(--row) calc(2 * var(--cw)); grid-template-columns: minmax(0, 1fr); }
+/* Two boxes side by side: the first half the columns less the gap, rounded down to a cell, the
+ * second the rest, so both start and end on cells. */
+@media (min-width: 900px) { html.ascii .vd-row { grid-template-columns: round(down, (100% - 2 * var(--cw)) / 2, var(--cw)) minmax(0, 1fr); } }
+html.ascii .vd-empty { padding: 0; }
+html.ascii .vd-eyebrow { margin: var(--row) 0 0 !important; font-weight: 700; color: var(--text-faint); }
+
+/* ---------- small pieces as characters ---------- */
+html.ascii .vd-btn { display: inline-block; min-height: 0; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; }
+html.ascii .vd-btn::before { content: "[ "; } html.ascii .vd-btn::after { content: " ]"; }
+html.ascii .vd-btn:hover:not(:disabled), html.ascii .vd-btn:focus-visible { background: var(--accent); color: var(--accent-ink); outline: 0; }
+html.ascii .vd-btn--primary { background: var(--accent); color: var(--accent-ink); }
+html.ascii .vd-btn--primary:hover:not(:disabled) { background: var(--text); color: var(--accent-ink); }
+html.ascii .vd-btn--danger { background: none; color: var(--vd-bad); }
+html.ascii .vd-btn--danger:hover:not(:disabled), html.ascii .vd-btn--danger:focus-visible { background: var(--vd-bad); color: var(--accent-ink); }
+html.ascii .vd-btn:disabled { opacity: 1; color: var(--text-faint); background: none; }
+html.ascii .vd-btn--icon { width: auto; }
+html.ascii .vd-btn--icon::before { content: "[ del"; }
+html.ascii .vd-icon-btn { display: inline-block; width: auto; height: auto; padding: 0; border: 0; background: none; color: var(--text-muted); font: inherit; }
+html.ascii .vd-icon-btn::before { content: "[×]"; }
+html.ascii .vd-icon-btn:hover, html.ascii .vd-icon-btn:focus-visible { background: var(--accent); color: var(--accent-ink); outline: 0; }
+html.ascii .vd-pin::before { content: "[ pin ]"; }
+html.ascii .vd-pin.is-on::before { content: "[ PINNED ]"; }
+html.ascii .vd-pin.is-on { color: var(--accent); font-weight: 700; }
+/* Badges: words in brackets, the colour saying the tone. */
+html.ascii .vd-badge { display: inline; padding: 0; border: 0; background: none; font: inherit; text-transform: none; letter-spacing: 0; }
+html.ascii .vd-badge::before { content: "["; color: var(--text-faint); font-weight: 400; } html.ascii .vd-badge::after { content: "]"; color: var(--text-faint); font-weight: 400; }
+html.ascii .vd-badge[data-status] { text-transform: uppercase; font-weight: 700; }
+html.ascii .vd-badge--outline, html.ascii .vd-badge--mono { color: var(--text); }
+html.ascii .vd-badge--neutral { color: var(--text-muted); }
+html.ascii .vd-badge--tiny { margin-left: var(--cw); }
+html.ascii .vd-dot { display: inline; width: auto; height: auto; border-radius: 0; background: none; }
+html.ascii .vd-dot::before { content: "■ "; }
+html.ascii .vd-chips { gap: 0 var(--cw); }
+html.ascii .vd-chip { display: inline; padding: 0; border: 0; background: none; color: var(--text); font: inherit; }
+html.ascii .vd-chip--btn { color: var(--accent); }
+html.ascii .vd-chip--btn::before { content: "["; } html.ascii .vd-chip--btn::after { content: "]"; }
+html.ascii .vd-chip--btn:hover { background: var(--accent); color: var(--accent-ink); }
+html.ascii .vd-kv { font: inherit; font-weight: 700; }
+html.ascii .vd-kv > span { font: inherit; font-weight: 400; color: var(--text-faint); }
+html.ascii .vd-alias--big { font-size: var(--cell); }
+/* An alert: its words in its colour after a mark, no box. */
+html.ascii .vd-alert { gap: 0 calc(2 * var(--cw)); padding: 0; border: 0; background: none; }
+html.ascii .vd-alert::before { content: "!"; flex: none; font-weight: 700; }
+html.ascii .vd-alert > p { flex: 1 1 0; min-width: 0; }
+html.ascii .vd-alert .vd-icon-btn { width: auto; height: auto; color: inherit; }
+html.ascii .vd-spin { width: auto; height: auto; margin: 0; border: 0; border-radius: 0; animation: vd-pulse 1.2s steps(2) infinite; color: var(--vd-warn); }
+html.ascii .vd-spin::before { content: "*"; }
+
+/* The bars: a track of light shade, what is used in full blocks, what is promised hatched, the
+ * ceiling a bar; each part a whole number of cells where the browser can round. */
+html.ascii :is(.vd-bar, .vd-meter) { height: var(--row); margin: 0; border-radius: 0; background: none; overflow: hidden; white-space: nowrap; color: var(--vd-line-2); }
+html.ascii :is(.vd-bar, .vd-meter)::before { content: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"; }
+html.ascii :is(.vd-bar__used, .vd-bar__reserved, .vd-meter__fill) { top: 0; bottom: auto; height: var(--row); border-radius: 0; background: none; overflow: hidden; transition: none; color: var(--vd-accent); }
+html.ascii :is(.vd-bar__used, .vd-meter__fill) { width: round(nearest, var(--w), var(--cw)); }
+html.ascii .vd-bar__reserved { left: round(nearest, var(--x), var(--cw)); width: round(nearest, var(--w), var(--cw)); }
+html.ascii :is(.vd-bar__used, .vd-meter__fill)::before { content: "████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████"; }
+html.ascii .vd-bar__reserved::before { content: "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"; }
+html.ascii .vd-bar__ceiling { top: 0; bottom: auto; left: round(down, var(--w), var(--cw)); width: var(--cw); height: var(--row); background: none; color: var(--vd-warn); }
+html.ascii .vd-bar__ceiling::before { content: "│"; }
+html.ascii .vd-meter--alt .vd-meter__fill { color: var(--vd-good); }
+html.ascii .vd-meter__fill.is-bad { color: var(--vd-bad); background: none; }
+
+/* ---------- forms ---------- */
+html.ascii .vd-input { min-height: 0; height: var(--row); padding: 0 var(--cw); border: 0; background: var(--vd-raise); color: var(--text); font: inherit; }
+html.ascii select.vd-input { appearance: none; padding-right: calc(2 * var(--cw)); background: linear-gradient(var(--vd-raise), var(--vd-raise)); }
+html.ascii .vd-textarea { height: auto; min-height: calc(5 * var(--row)); }
+html.ascii .vd-input[aria-invalid="true"] { box-shadow: none; color: var(--vd-bad); }
+html.ascii .vd-field { gap: 0; }
+html.ascii .vd-field__label { color: var(--text-muted); }
+html.ascii :is(.vd-form, .vd-cform, .vd-cform__body, .vd-group__body, section.vd-group, .vd-kvset) { gap: var(--row) calc(2 * var(--cw)); margin: 0; }
+html.ascii .vd-form { margin: var(--row) 0; }
+html.ascii .vd-check { gap: var(--cw); }
+html.ascii .vd-check input, html.ascii .vd-kvrow input { width: var(--cw); height: var(--row); margin: 0; }
+/* A group of the form: a titled block, its title a line of its own. */
+html.ascii .vd-group { padding: 0; border: 0; background: none; }
+html.ascii .vd-group__title { color: var(--accent); }
+html.ascii details.vd-group[open] > .vd-group__title { margin-bottom: var(--row); }
+html.ascii .vd-group__count { font-weight: 400; }
+html.ascii .vd-kvrow { gap: var(--cw); padding: 0; border: 0; background: none; }
+html.ascii .vd-kvrow:has(input:checked) { color: var(--accent); }
+html.ascii .vd-kvrow__text { gap: 0 var(--cw); }
+html.ascii :is(.vd-hint, .vd-ctxline) { min-height: calc(2 * var(--row)); }
+html.ascii .vd-form-error { min-height: var(--row); }
+html.ascii .vd-fit { min-height: calc(2 * var(--row)); margin: var(--row) 0; padding: 0; border: 0; background: none; }
+html.ascii .vd-fixed { padding: 0; }
+html.ascii .vd-info { gap: 0 calc(2 * var(--cw)); margin: var(--row) 0; }
+html.ascii .vd-cmd { max-height: calc(16 * var(--row)); }
+html.ascii .vd-paste__row { gap: 0 calc(2 * var(--cw)); }
+
+/* ---------- Deployments ---------- */
+html.ascii :is(.vd-active__list, .vd-events__list) { height: calc(10 * var(--row)); }
+html.ascii .vd-active__list { gap: 0; }
+html.ascii .vd-active__row { gap: 0 calc(2 * var(--cw)); padding: 0; border: 0; background: none; align-items: baseline; }
+@media (min-width: 560px) { html.ascii .vd-active__row { grid-template-columns: minmax(0, 1fr) auto calc(5 * var(--cw)) calc(13 * var(--cw)); } }
+html.ascii .vd-active__row .vd-kv { flex-direction: row; gap: var(--cw); }
+html.ascii .vd-event { grid-template-columns: calc(9 * var(--cw)) 1fr; gap: 0 var(--cw); padding: 0; border: 0; }
+html.ascii .vd-vram { gap: var(--row) calc(2 * var(--cw)); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { html.ascii .vd-vram { grid-template-columns: round(down, (100% - 2 * var(--cw)) / 2, var(--cw)) minmax(0, 1fr); } }
+html.ascii .vd-tile { gap: 0; min-width: 0; min-height: 0; }
+html.ascii .vd-tile__head { gap: 0 var(--cw); }
+html.ascii .vd-tile__badges { gap: var(--cw); }
+html.ascii .vd-tile__meta { min-height: var(--row); }
+@media (max-width: 560px) { html.ascii .vd-tile__meta { min-height: calc(2 * var(--row)); } }
+html.ascii .vd-tile__lower { gap: var(--row); margin-top: var(--row); }
+html.ascii .vd-tile__lower > .vd-chips { min-height: var(--row); }
+html.ascii .vd-tile__actions { gap: calc(2 * var(--cw)); }
+html.ascii .vd-grid__bar { gap: 0 calc(2 * var(--cw)); margin: 0 0 var(--row); align-items: baseline; }
+html.ascii .vd-grid__tools { gap: 0 calc(2 * var(--cw)); }
+/* Cards of 42 columns, as many across as fit, the rest of the row left blank: every card on cells. */
+html.ascii .vd-grid { gap: var(--row) calc(2 * var(--cw)); grid-template-columns: repeat(auto-fill, calc(42 * var(--cw))); }
+@media (max-width: 367.98px) { html.ascii .vd-grid { grid-template-columns: minmax(0, 1fr); } }
+html.ascii .vd-card { gap: var(--row); }
+html.ascii .vd-card__head { gap: 0 var(--cw); }
+html.ascii .vd-card > .vd-chips { min-height: calc(3 * var(--row)); }
+html.ascii .vd-msg { height: calc(4 * var(--row)); }
+html.ascii .vd-msg--log { gap: var(--cw); }
+html.ascii .vd-msg--note { padding: 0; border: 0; }
+html.ascii .vd-stats { gap: 0 calc(2 * var(--cw)); padding: 0; border: 0; }
+html.ascii .vd-stat__label { color: var(--text-faint); text-transform: none; }
+html.ascii .vd-stat__value { font: inherit; font-weight: 700; }
+html.ascii .vd-card__actions { gap: var(--row); }
+html.ascii .vd-card__row { flex-wrap: wrap; gap: 0 calc(2 * var(--cw)); }
+html.ascii .vd-card__row > .vd-btn { flex: none; }
+
+/* ---------- Playground ---------- */
+html.ascii .vd-pg { gap: var(--row) calc(2 * var(--cw)); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 980px) { html.ascii .vd-pg { grid-template-columns: round(down, (100% - 2 * var(--cw)) * 5 / 12, var(--cw)) minmax(0, 1fr); } }
+html.ascii .vd-pg__form { gap: var(--row); }
+html.ascii .vd-pg__send { gap: calc(2 * var(--cw)); }
+html.ascii .vd-stream { height: calc(17 * var(--row)); padding: 0; border: 0; background: none; font: inherit; }
+html.ascii .vd-stream__text { margin-top: var(--row); }
+html.ascii .vd-caret { width: var(--cw); height: var(--row); margin: 0; vertical-align: top; }
+html.ascii .vd-stream__meta { height: var(--row); margin: var(--row) 0 0 !important; font: inherit; }
+html.ascii .vd-recent { height: calc(19 * var(--row)); border: 0; }
+html.ascii .vd-req { gap: 0 calc(2 * var(--cw)); padding: 0; border: 0; grid-template-columns: calc(9 * var(--cw)) minmax(0, 1fr) auto auto; }
+html.ascii .vd-req--you { background: none; color: var(--accent); }
+@media (min-width: 900px) {
+  html.ascii .vd-req { grid-template-columns: calc(9 * var(--cw)) calc(18 * var(--cw)) calc(20 * var(--cw)) calc(6 * var(--cw)) calc(10 * var(--cw)) minmax(0, 1fr) minmax(0, 1fr); }
+  html.ascii .vd-req--head { background: var(--bg); color: var(--text-faint); text-transform: none; }
+}
+
+/* ---------- Analytics ---------- */
+html.ascii .vd-an { gap: var(--row); }
+html.ascii .vd-tilestats { gap: var(--row) calc(2 * var(--cw)); grid-template-columns: repeat(auto-fill, calc(26 * var(--cw))); }
+html.ascii .vd-tilestat { gap: 0; }
+html.ascii .vd-tilestat__label { color: var(--text-faint); text-transform: none; }
+html.ascii .vd-tilestat__value { font-weight: 700; color: var(--accent); }
+html.ascii .vd-tilestat.is-bad .vd-tilestat__value { color: var(--vd-bad); }
+html.ascii .vd-tilestat__sub { min-height: var(--row); }
+html.ascii .vd-toplist { gap: var(--row); min-height: calc(20 * var(--row)); }
+html.ascii .vd-toplist__row { gap: 0 calc(2 * var(--cw)); }
+html.ascii .vd-meter { margin-top: 0; }
+html.ascii .vd-endpoints { gap: 0 var(--cw); }
+
+/* ---------- Reservations ---------- */
+/* The week: an hour is two rows (the script lays it out at 30 px an hour: scaled to 32). */
+html.ascii .vd-cal__bar { gap: 0 calc(2 * var(--cw)); margin: 0 0 var(--row); align-items: baseline; }
+html.ascii .vd-cal { height: calc(34 * var(--row)); border: 0; background: none; scrollbar-width: thin; scrollbar-color: var(--frame) transparent; }
+html.ascii .vd-cal__grid { min-width: calc(96 * var(--cw)); }
+html.ascii :is(.vd-cal__head, .vd-cal__body) { grid-template-columns: calc(6 * var(--cw)) repeat(7, minmax(0, 1fr)); }
+html.ascii .vd-cal__head { border: 0; background: var(--bg); }
+html.ascii .vd-cal__day { padding: 0; height: var(--row); font: inherit; letter-spacing: 0; }
+html.ascii .vd-cal__day.is-today { background: var(--accent); color: var(--accent-ink); }
+html.ascii .vd-cal__times span { height: calc(2 * var(--row)); padding: 0 var(--cw) 0 0; transform: none; font: inherit; line-height: var(--row); }
+html.ascii .vd-cal__col { grid-template-rows: repeat(24, calc(2 * var(--row))); border: 0; background: linear-gradient(var(--vd-line), var(--vd-line)) 0 0 / 1px 100% no-repeat; }
+html.ascii .vd-cal__slot { border: 0; }
+html.ascii .vd-cal__slot:hover { background: var(--vd-accent-bg); }
+html.ascii .vd-cal__blk { top: calc(var(--top) * 16 / 15); height: calc(var(--h) * 16 / 15); left: var(--l); width: var(--wd); gap: 0; padding: 0 var(--cw); border: 0; background: #0c2a17; color: var(--text); font: inherit; }
+html.ascii .vd-cal__blk--active { background: #134a26; }
+html.ascii .vd-cal__blk--completed { background: var(--vd-raise); color: var(--text-muted); }
+html.ascii .vd-cal__blk--unfulfillable { background: #3a1412; color: var(--vd-bad); }
+html.ascii .vd-cal__blk:hover, html.ascii .vd-cal__blk:focus-visible { filter: none; background: var(--accent); color: var(--accent-ink); }
+html.ascii .vd-cal__time { font: inherit; color: inherit; }
+html.ascii .vd-cal__alias { color: inherit; }
+html.ascii .vd-cal__envelope { top: calc(var(--top) * 16 / 15); height: calc(var(--h) * 16 / 15); border: 1px dashed var(--accent); }
+html.ascii .vd-cal__now { top: calc(var(--top) * 16 / 15); border-top: 1px solid var(--accent); }
+html.ascii .vd-cal__now span { top: calc(var(--row) / -2); padding: 0 var(--cw); background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; }
+html.ascii .vd-cal__legend { gap: 0 calc(2 * var(--cw)); margin: var(--row) 0 0 !important; text-transform: none; letter-spacing: 0; }
+html.ascii .vd-legend { gap: var(--cw); }
+/* "Merged" is ⧉, which the cell's font has not got (another font's glyph would bend the row): ◫ here. */
+html.ascii :is(.vd-legend--merged > span[aria-hidden], .vd-cal__blk.is-merged .vd-cal__time > span[aria-hidden]:last-child) { font-size: 0; line-height: 0; }
+html.ascii .vd-legend--merged > span[aria-hidden]::after { content: "◫"; font-size: var(--cell); line-height: var(--row); }
+html.ascii .vd-cal__blk.is-merged .vd-cal__time > span[aria-hidden]:last-child::after { content: " ◫"; font-size: var(--cell); line-height: var(--row); }
+
+/* ---------- Downloads ---------- */
+html.ascii .vd-dl__form { gap: calc(2 * var(--cw)); margin: var(--row) 0 0; }
+html.ascii .vd-dl { gap: var(--row); margin: var(--row) 0 0; }
+html.ascii .vd-dl__item { gap: 0; min-height: 0; }
+html.ascii .vd-dl__head { gap: 0 calc(2 * var(--cw)); }
+html.ascii .vd-dl__tools { gap: calc(2 * var(--cw)); }
+html.ascii .vd-dl__stats { gap: 0 calc(2 * var(--cw)); }
+html.ascii .vd-dl__stats strong { font: inherit; font-weight: 700; }
+
+/* ---------- Telemetry ---------- */
+/* The charts stay drawn (telemetry.ts: they are not diagrams), on the grid: five rows of plot, lines
+ * in the palette, no fill. */
+html.ascii .vd-tele__bar { gap: var(--row) calc(2 * var(--cw)); }
+html.ascii .vd-seg { gap: 0 var(--cw); padding: 0; border: 0; background: none; }
+html.ascii .vd-seg__btn { min-height: 0; padding: 0 var(--cw); border: 0; background: none; color: var(--text-muted); font: inherit; }
+html.ascii .vd-seg__btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: none; font-weight: 700; }
+html.ascii .vd-tele__filter { gap: var(--cw); }
+html.ascii .vd-tele__filter .vd-input { min-width: calc(18 * var(--cw)); min-height: 0; padding-block: 0; }
+html.ascii .vd-tele { gap: var(--row); }
+html.ascii .vd-tele__head { gap: 0 calc(2 * var(--cw)); }
+html.ascii .vd-tele__right { gap: calc(2 * var(--cw)); }
+html.ascii .vd-tele__load { font: inherit; }
+html.ascii .vd-tele__res { min-height: var(--row); }
+html.ascii .vd-tele__charts { gap: var(--row) calc(2 * var(--cw)); }
+@media (min-width: 760px) {
+  html.ascii .vd-tele__charts { grid-template-columns: round(down, (100% - 2 * var(--cw)) / 2, var(--cw)) minmax(0, 1fr); }
+  html.ascii :is(.vd-tele__charts--host, .vd-tele__charts--engine) { grid-template-columns: repeat(auto-fill, calc(42 * var(--cw))); }
+}
+html.ascii .vd-tele__foot { gap: 0 calc(2 * var(--cw)); font: inherit; }
+html.ascii .vd-tele__footbar { gap: 0; }
+html.ascii .vd-tele__clocks { min-height: var(--row); }
+html.ascii .vd-tele__ehead { gap: 0 calc(2 * var(--cw)); }
+html.ascii .vd-tele__estate { min-height: var(--row); }
+html.ascii .vd-chart { margin: 0; }
+html.ascii .vd-chart__head { gap: 0 var(--cw); }
+html.ascii .vd-chart__value, html.ascii .vd-chart__keyval { font: inherit; font-weight: 700; }
+html.ascii .vd-chart__meta { min-height: var(--row); margin: 0; }
+html.ascii .vd-chart__keys { gap: 0 calc(2 * var(--cw)); }
+html.ascii .vd-chart__key { gap: var(--cw); }
+html.ascii .vd-chart__swatch { width: auto; height: auto; border: 0; color: var(--vd-s0); }
+html.ascii .vd-chart__swatch::before { content: "──"; }
+html.ascii .vd-chart__key--1 .vd-chart__swatch { border: 0; color: var(--vd-s1); }
+html.ascii .vd-chart__key--1 .vd-chart__swatch::before { content: "╌╌"; }
+html.ascii .vd-chart__plot { grid-template-columns: calc(8 * var(--cw)) minmax(0, 1fr); gap: 0 var(--cw); margin-top: var(--row); }
+html.ascii .vd-chart__y { justify-content: space-between; height: calc(5 * var(--row)); margin: calc(var(--row) / -2) 0; }
+html.ascii .vd-chart__svg { height: calc(4 * var(--row)); margin-bottom: var(--row); }
+html.ascii .vd-chart__area { fill: none; }
+html.ascii .vd-chart__line, html.ascii .vd-chart__line--solo { stroke: var(--vd-s0); stroke-width: 1px; }
+html.ascii .vd-chart__line--1 { stroke: var(--vd-s1); }
+html.ascii .vd-chart__grid { stroke: var(--vd-line); stroke-dasharray: 5 3; }
+html.ascii .vd-chart__x { gap: var(--cw); margin: 0 0 0 calc(9 * var(--cw)); font: inherit; }
+html.ascii .vd-etable { border: 0; background: none; }
+html.ascii .vd-etable__t th, html.ascii .vd-etable__t td { height: var(--row); padding: 0 var(--cw); border: 0; }
+html.ascii .vd-etable__t thead th { color: var(--text-faint); text-transform: none; letter-spacing: 0; font-weight: 400; }
+html.ascii .vd-etable__t tr.is-on > * { background: none; color: var(--accent); }
+html.ascii .vd-num { min-width: calc(10 * var(--cw)); font: inherit; }
+html.ascii .vd-linkbtn { padding: 0; font: inherit; font-weight: 700; color: var(--accent); text-decoration: none; }
+html.ascii .vd-linkbtn:hover { background: var(--accent); color: var(--accent-ink); }
+
+/* ---------- API ---------- */
+html.ascii .vd-api { gap: var(--row); }
+html.ascii .vd-api .vd-faint { margin: 0 !important; }
+html.ascii .vd-api__ep { padding: 0; border: 0; background: none; }
+html.ascii .vd-api__ep[open] { padding-bottom: 0; }
+html.ascii .vd-api__ep summary { gap: calc(2 * var(--cw)); min-height: 0; }
+html.ascii .vd-api__ep > :not(summary) { margin: var(--row) 0 0 calc(2 * var(--cw)) !important; }
+html.ascii .vd-method { min-width: calc(8 * var(--cw)); padding: 0; background: none; font: inherit; font-weight: 700; text-align: left; }
+html.ascii .vd-code { margin: var(--row) 0 0; padding: 0 0 0 calc(2 * var(--cw)); border: 0; background: none; font: inherit; color: var(--text); box-shadow: inset 1px 0 0 var(--frame); }
+
+/* ---------- dialogs ---------- */
+/* A dialog is a box like the rest: framed, its title on the frame, its width in cells, its left
+ * edge on a cell of the page's grid and its top on a row; its body scrolls inside the frame. */
+html.ascii .vd-dialog { --dw: min(var(--fig), 64); width: calc(var(--dw) * var(--cw)); max-width: none; max-height: calc(100vh - 4 * var(--row));
+  max-height: round(down, 100dvh - 4 * var(--row), var(--row)); margin: 0; inset: calc(2 * var(--row)) auto auto 0;
+  left: calc(var(--fig-left) * var(--cw)); left: calc(var(--fig-left) * var(--cw) + round(down, (var(--fig) - var(--dw)) * var(--cw) / 2, var(--cw)));
+  padding: var(--row) calc(2 * var(--cw)); border: 0; background: var(--bg); color: var(--text); font: inherit; overflow: hidden; }
+html.ascii .vd-dialog.tui-box { position: fixed; }
+html.ascii .vd-dialog[open] { display: flex; flex-direction: column; }
+html.ascii .vd-dialog--wide { --dw: min(var(--fig), 104); }
+html.ascii .vd-drawer { --dw: min(var(--fig), 72); height: calc(100vh - 2 * var(--row)); height: round(down, 100dvh - 2 * var(--row), var(--row)); max-height: none;
+  top: var(--row); left: calc((var(--fig-left) + var(--fig) - var(--dw)) * var(--cw)); }
+html.ascii .vd-dialog::backdrop { background: rgba(2 4 3 / 0.8); }
+html.ascii .vd-dialog__head { flex: none; justify-content: flex-end; gap: 0 calc(2 * var(--cw)); min-height: var(--row); padding: 0; }
+html.ascii .vd-dialog__title { gap: 0 var(--cw); font-size: var(--cell); }
+/* About's close button is the letter ×, in the HTML: here the same [×] as every other dialog's. */
+html.ascii .vd-page .vd-drawer .vd-dialog__x { font-size: 0; }
+html.ascii .vd-page .vd-drawer .vd-dialog__x::before { font-size: var(--cell); }
+html.ascii .vd-dialog__body { flex: 1 1 auto; min-height: 0; gap: var(--row); padding: var(--row) 0 0; overflow: auto; overscroll-behavior: contain; color: var(--text-muted);
+  scrollbar-width: thin; scrollbar-color: var(--frame) transparent; }
+html.ascii .vd-dialog__actions { flex: none; gap: 0 calc(2 * var(--cw)); padding: var(--row) 0 0; }
+html.ascii .vd-conflict__code { font: inherit; font-weight: 700; color: var(--vd-bad); }
+html.ascii .vd-conflict__item { gap: 0; }
+html.ascii .vd-dialog__body .vd-eyebrow { margin: 0 !important; }
+html.ascii .vd-log__bar { gap: 0 calc(2 * var(--cw)); margin: 0 0 var(--row); }
+html.ascii .vd-log__bar .vd-field { width: calc(22 * var(--cw)); }
+html.ascii .vd-log__bar .vd-faint { font: inherit; }
+html.ascii .vd-log { height: calc(20 * var(--row)); padding: 0; border: 0; background: none; font: inherit; }
+html.ascii .vd-log__line { grid-template-columns: calc(20 * var(--cw)) calc(8 * var(--cw)) minmax(0, 1fr); gap: 0 var(--cw); color: var(--text); }
+@media (max-width: 640px) { html.ascii .vd-log__line { grid-template-columns: calc(8 * var(--cw)) minmax(0, 1fr); } }
+/* About: the words as the description pages set them, the drawing on its cells. */
+html.ascii .vd-about h3 { margin: var(--row) 0 0; color: var(--text); }
+html.ascii .vd-about ul { gap: var(--row); padding: 0 0 0 calc(2 * var(--cw)); }
+html.ascii .vd-about li { text-indent: calc(-2 * var(--cw)); }
+html.ascii .vd-about li::before { content: "▸ "; color: var(--text-faint); }
+html.ascii .vd-about strong { color: var(--accent); }
+html.ascii .vd-about .wd-figure { margin: var(--row) 0; }
+html.ascii .vd-about .wd-figure figcaption { margin-top: var(--row); }
+html.ascii .vd-about .wd-map--narrow { max-width: none; }
+html.ascii :is(.ascii-dg, .ascii-dg-fx) { font-size: var(--cell); max-width: none; }
+html.ascii .ascii-dg-wrap { max-width: none; }
+html.ascii .vd-about .ascii-dg { background: none; }

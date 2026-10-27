@@ -47,7 +47,7 @@ await mkdir(join(out, "work", "assets"), { recursive: true });
 const result = await esbuild.build({
   absWorkingDir: root,
   // The pages' grids in ASCII mode (src/tui) are CSS entries of their own, linked after styles.css.
-  entryPoints: ["src/work.ts", "src/vllm-demo.ts", "src/theme.ts", "src/styles.css", "src/tui/pages.css"],
+  entryPoints: ["src/work.ts", "src/vllm-demo.ts", "src/theme.ts", "src/styles.css", "src/tui/pages.css", "src/tui/vllm.css"],
   outdir: join(out, "work", "assets"),
   entryNames: "[name]-[hash]",
   bundle: true,

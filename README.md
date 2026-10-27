@@ -27,6 +27,9 @@ answers 404 there. The Gateway routes `/work/` here.
   language as the landing page's "The way in" (`src/diagram/markup.ts` holds the shared helpers), and
   their traffic: the routes a dot runs, generated at build time into `work-traffic.css`.
 - `src/ascii/`: the site's hidden ASCII mode, an identical copy of hubertjablon.ski's `src/ascii/`.
+- `src/tui/`: the pages in ASCII mode, the TUI on one character grid the landing page has: `pages.css`
+  for bridge and Flota, `vllm.css` for the mock-up (whose boxes `src/vllm/demo/boxes.ts` frames as the
+  app makes them), each importing the shared `src/ascii/tui.css` and linked after `styles.css`.
 - `src/node-panel/`: a diagram box's details under the drawing in the normal look, an identical copy of
   hubertjablon.ski's `src/node-panel/` (`test/unit/node-panel.test.ts` pins the copies' fingerprint).
 - `src/console-hello/`: the DevTools console's greeting, with the commit from `/work/build.json`, an

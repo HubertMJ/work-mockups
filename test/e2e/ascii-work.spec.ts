@@ -417,7 +417,8 @@ test("under reduced motion no packet rides and a route stays lit, on both descri
     expect(await page.locator(".ascii-pk").count()).toBe(0);
     expect(await page.locator(".ascii-dg-lit").count()).toBe(0);
     const layer = page.locator(".ascii-dg-wrap:has(pre.ascii-dg:not([hidden])) .ascii-dg-fx:not(.ascii-dg-pk)").first();
-    expect(await layer.locator(".hot").count(), `${p.path}: hot line cells`).toBeGreaterThan(5);
+    // (Cells, not spans: the layer draws a run of neighbouring cells of one class as one span.)
+    expect(await layer.locator(".hot").evaluateAll((es) => es.reduce((n, e) => n + [...(e.textContent ?? "")].length, 0)), `${p.path}: hot line cells`).toBeGreaterThan(5);
     expect(await page.evaluate(() => [...document.querySelectorAll(".ascii-dg-wrap *")].flatMap((e) => e.getAnimations()).length)).toBe(0);
   }
 });

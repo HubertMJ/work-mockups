@@ -24,7 +24,7 @@ html.ascii .work-note { width: calc(72 * var(--cw)); max-width: 100%; margin: va
 html.ascii .term { --tw: min(var(--fig), 120); width: calc(var(--tw) * var(--cw)); max-width: none;
   margin: 0 0 0 calc((var(--fig-left) - var(--left)) * var(--cw));
   margin: 0 0 0 calc((var(--fig-left) - var(--left)) * var(--cw) + round(down, (var(--fig) - var(--tw)) * var(--cw) / 2, var(--cw)));
-  overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); font-family: var(--font-mono); }
+  overflow: visible; white-space: break-spaces; overflow-wrap: anywhere; color: var(--text); font-family: var(--font-mono); }
 html.ascii .term + .wd-figure { margin-top: calc(2 * var(--row)); }
 
 /* ---------- the figures ---------- */
@@ -47,8 +47,12 @@ html.ascii .wd-map--narrow { display: block; max-width: none; }
 @media (min-width: 1200px) { html.ascii .wd-map--wide { display: block; } html.ascii .wd-map--narrow:not(.wd-map--only) { display: none; } }
 
 /* ---------- the pipeline ---------- */
-/* Each step a box, its number on the frame's top edge; as many across as hold 28 columns. */
-html.ascii .pipeline { display: grid; gap: var(--row) calc(2 * var(--cw)); margin: calc(2 * var(--row)) 0 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(28 * var(--cw))), 1fr)); }
+/* Each step a box, its number on the frame's top edge: one across on a phone, two or three where
+ * the measure holds 30 columns each; every column but the last rounded down to a cell, the last the
+ * rest, so every box starts and ends on a cell. */
+html.ascii .pipeline { display: grid; gap: var(--row) calc(2 * var(--cw)); margin: calc(2 * var(--row)) 0 0; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 528px) { html.ascii .pipeline { grid-template-columns: round(down, (100% - 2 * var(--cw)) / 2, var(--cw)) minmax(0, 1fr); } }
+@media (min-width: 784px) { html.ascii .pipeline { grid-template-columns: repeat(2, round(down, (100% - 4 * var(--cw)) / 3, var(--cw))) minmax(0, 1fr); } }
 html.ascii .pipeline li { display: flex; flex-direction: column; gap: 0; border: 0; }
 html.ascii .pipeline li::before { content: none; }
 html.ascii .pipeline strong { color: var(--accent); }

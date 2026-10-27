@@ -46,7 +46,8 @@ await mkdir(join(out, "work", "assets"), { recursive: true });
 
 const result = await esbuild.build({
   absWorkingDir: root,
-  entryPoints: ["src/work.ts", "src/vllm-demo.ts", "src/theme.ts", "src/styles.css"],
+  // The pages' grids in ASCII mode (src/tui) are CSS entries of their own, linked after styles.css.
+  entryPoints: ["src/work.ts", "src/vllm-demo.ts", "src/theme.ts", "src/styles.css", "src/tui/pages.css"],
   outdir: join(out, "work", "assets"),
   entryNames: "[name]-[hash]",
   bundle: true,
@@ -55,8 +56,8 @@ const result = await esbuild.build({
   target: ["es2022", "chrome110", "firefox110", "safari16"],
   metafile: true,
   legalComments: "none",
-  // ASCII mode's font (src/ascii/fonts), emitted beside the CSS with a content hash like the rest.
-  loader: { ".woff2": "file" },
+  // ASCII mode's font (src/ascii/fonts) and the field's tiles (src/ascii/*.svg), emitted beside the CSS with a content hash like the rest.
+  loader: { ".woff2": "file", ".svg": "file" },
   assetNames: "[name]-[hash]",
   logLevel: "warning",
   plugins: [trafficPlugin],

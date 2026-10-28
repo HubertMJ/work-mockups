@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { audit, scrollThrough, watch } from "./ascii-audit";
 
 // The three /work/ pages in ASCII mode (src/tui, src/ascii/tui.ts): the TUI on one exact character
 // grid, as the landing page has it. Layout: at phone and desktop widths nothing overflows sideways,
@@ -246,6 +247,33 @@ test("in the mode the mock-up still works: a start, an edit, a dialog, a chart's
 });
 
 // The normal look is untouched when the mode is off, and the grid comes and goes with it.
+// The site's audit (ascii-audit.ts) on every page, at 390 on the phone and 1920 on the desktop: frames
+// closed, text in its box, the eyebrows whole, no drawing empty, no overflow, no console error; the
+// mock-up tab by tab, each tab switching to its own panel.
+test("the audit on every page: frames closed, text in its box, eyebrows whole, no empty drawing, no overflow, no console error, at 390 and 1920", async ({ page }) => {
+  const name = test.info().project.name;
+  test.skip(name !== "phone" && name !== "desktop", "the phone and the desktop profile");
+  const errors = watch(page);
+  await page.setViewportSize(name === "phone" ? { width: 390, height: 844 } : { width: 1920, height: 1080 });
+  for (const p of PAGES) {
+    await page.goto(`${p.path}?ascii=1`);
+    await expect(page.locator("pre.ascii-dg:not([hidden])")).toHaveCount(p.drawings);
+    await scrollThrough(page);
+    expect(await audit(page), p.path).toEqual([]);
+  }
+  await page.goto("/work/vllm/?ascii=1");
+  await expect(page.locator(".vd-panel .box__frame").first()).toBeVisible();
+  for (const id of TABS) {
+    await page.locator(`#vd-tab-${id}`).click();
+    await expect(page.locator(`#vd-tab-${id}`)).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator(`#vd-panel-${id}`)).toBeVisible();
+    await expect(page.locator(".vd-tabpanel:not([hidden])")).toHaveCount(1);
+    await page.waitForTimeout(400);
+    expect(await audit(page), `vllm ${id}`).toEqual([]);
+  }
+  expect(errors).toEqual([]);
+});
+
 test("the normal look is untouched when the mode is off, and the grid comes and goes with it, on every page", async ({ page }) => {
   for (const [path, sel, border] of [["/work/flota/", ".term", "1px"], ["/work/bridge/", ".pipeline li", "1px"], ["/work/vllm/", ".vd-panel", "1px"]] as const) {
     const look = () => page.evaluate((sel) => ({ font: getComputedStyle(document.body).fontFamily.includes("LabMono"), frames: document.querySelectorAll(".box__frame").length, cols: document.documentElement.style.getPropertyValue("--cols"), border: getComputedStyle(document.querySelector(sel)!).borderTopWidth, titled: document.querySelectorAll(".vd-boxed-h, .tui-box").length }), sel);

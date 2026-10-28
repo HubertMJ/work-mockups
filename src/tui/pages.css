@@ -18,6 +18,10 @@ html.ascii .hero__lead { max-width: calc(80 * var(--cw)); color: var(--text); }
 html.ascii .work-hero .hero__lead { margin: 0; }
 html.ascii .work-note { width: calc(72 * var(--cw)); max-width: 100%; margin: var(--row) 0 0; color: var(--text-muted); }
 
+/* ---------- the eyebrows, numbered as the page numbers its sections ---------- */
+/* styles.css numbers them with a rule more specific than the mode's ┌─[ ; the bracket goes before the number. */
+html.ascii #main .section:not([data-group]) > .wrap > .section__head > .eyebrow::before { content: "┌─[ " counter(section, decimal-leading-zero) " · "; color: var(--text-faint); }
+
 /* ---------- the terminals ---------- */
 /* As wide as their longest lines where the screen has the columns (120), centred on the measure's
  * axis on whole cells; narrower, the measure, and a long line wraps as a terminal wraps it. */

@@ -6,6 +6,7 @@
  * normal look become characters. Linked after styles.css; nothing here applies when the mode is off. */
 
 @import "../ascii/tui.css";
+@import "../hero/hero.css";
 
 /* ---------- the palette: the site's terminal one, not the mock-up's blue ---------- */
 /* The page sets its own tokens on <body> (demo.css), which would win over the mode's on <html>:

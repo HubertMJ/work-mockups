@@ -5,6 +5,7 @@
  * here outranks one there of the same specificity; nothing here applies when the mode is off. */
 
 @import "../ascii/tui.css";
+@import "../hero/hero.css";
 
 /* Everything of these pages' own the same size, on the line. */
 html.ascii :is(code, .work-note, .term, .work-list li, .pipeline li, .pipeline span, .section__more) { font-size: var(--cell); line-height: var(--row); letter-spacing: 0; }

@@ -1,0 +1,50 @@
+/* The heroes of the /work/ pages in ASCII mode (src/hero/*.ts): a picture of the page's system in
+ * characters, one <pre> a colour over the same cells; under it the caption (the round's phases, the
+ * pause control at the row's end) and the log's three lines. The sizes come from the script, in
+ * cells; here only where it stands and its colours. Imported by src/tui/pages.css (bridge, Flota)
+ * and src/tui/vllm.css (the mock-up). */
+
+html.ascii .ascii-hero { position: relative; width: var(--hero-w); margin: var(--row) 0 0; user-select: none; -webkit-user-select: none; }
+html.ascii .ascii-hero[hidden] { display: none; }
+html.ascii .ascii-hero__scene { position: relative; width: var(--hero-sw, 100%); height: var(--hero-h); cursor: pointer; contain: strict; }
+html.ascii .ascii-hero--still .ascii-hero__scene { cursor: default; }
+html.ascii .ascii-hero__l { position: absolute; left: 0; top: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; line-height: var(--row); white-space: pre; overflow: visible; pointer-events: none; }
+html.ascii .ascii-hero__far { color: #323f36; }
+html.ascii .ascii-hero__wire { color: #4a5a4f; }
+html.ascii .ascii-hero__g0 { color: #2f4a35; }
+html.ascii .ascii-hero__g1 { color: #4f8a5c; }
+html.ascii .ascii-hero__g2 { color: var(--accent); }
+html.ascii .ascii-hero__g3 { color: #b5f0bf; }
+html.ascii .ascii-hero__g4 { color: #e8fbe9; }
+html.ascii .ascii-hero__label { color: var(--text-faint); }
+html.ascii .ascii-hero__entry { color: var(--role-entry); font-weight: 700; }
+html.ascii .ascii-hero__warn { color: var(--detect); }
+html.ascii .ascii-hero__lab { color: var(--role-lab, #c08af2); }
+html.ascii .ascii-hero__bad { color: var(--attack); }
+html.ascii .ascii-hero__hot { color: #b5f0bf; font-weight: 700; }
+/* The caption: a row of the phases; the pause control at its end. */
+html.ascii .ascii-hero__cap { display: flex; margin: 0; padding-left: calc(2 * var(--cw)); color: var(--text-faint); white-space: pre; overflow: hidden; }
+html.ascii .ascii-hero__cap .on { font-weight: 700; color: var(--accent); }
+html.ascii .ascii-hero__pause { margin: 0 0 0 auto; padding: 0; border: 0; background: none; font: inherit; color: var(--text-faint); cursor: pointer; }
+html.ascii .ascii-hero__pause::before { content: "["; } html.ascii .ascii-hero__pause::after { content: "]"; }
+html.ascii .ascii-hero__pause:hover, html.ascii .ascii-hero__pause:focus-visible { color: var(--accent-ink); background: var(--accent); outline: none; }
+html.ascii .ascii-hero__pause[hidden] { display: none; }
+/* The log's lines, typed as the phases happen, dimmed a while after the round. */
+html.ascii .ascii-hero__log { margin: 0; padding: 0 0 0 calc(2 * var(--cw)); height: calc(3 * var(--row)); border: 0; background: none; font: inherit; line-height: var(--row); color: var(--text-muted); white-space: pre; overflow: hidden; }
+html.ascii .ascii-hero__log--dim { color: var(--text-faint); }
+
+/* ---------- on a description page: beside the title, at column 74 of the measure ---------- */
+/* As tall as the picture with its caption and log; the words keep to 72 columns beside it. */
+html.ascii .ascii-hero-host--hero { position: relative; min-height: calc(var(--hero-rows, 0) * var(--row)); }
+html.ascii .ascii-hero-host--hero.ascii-hero-side :is(h1, .hero__lead) { max-width: calc(72 * var(--cw)); }
+html.ascii .ascii-hero-host--hero .ascii-hero--side { position: absolute; top: 0; left: calc(74 * var(--cw)); margin: 0; }
+
+/* ---------- in the mock-up: the app's top right, under its clock ---------- */
+/* Beside the title, the tabs and the status line, which keep clear of it; the panels start below it.
+ * Under the status line where the app is narrower, a row of the app's grid of its own. */
+html.ascii .vdemo--full.ascii-hero-host--app { position: relative; }
+html.ascii .vdemo--full.ascii-hero-host--app .ascii-hero--side { position: absolute; top: calc(4 * var(--row)); right: 0; margin: 0; }
+html.ascii .vdemo--full.ascii-hero-host--app.ascii-hero-side .vd-status { max-width: calc((var(--fig) - var(--hero-cols) - 2) * var(--cw));
+  margin-bottom: calc((var(--hero-rows) - 4) * var(--row)) !important; }
+html.ascii .vdemo--full.ascii-hero-host--app:not(.ascii-hero-side) { grid-template-rows: auto auto auto auto minmax(0, 1fr); }
+html.ascii .vdemo--full.ascii-hero-host--app:not(.ascii-hero-side) .ascii-hero { margin: 0 0 var(--row); }

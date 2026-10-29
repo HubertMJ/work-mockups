@@ -241,8 +241,9 @@ test("the vLLM page on a desktop: the mock-up in a window on the column, on whol
   for (const [w, h] of DESKTOPS) await checkWindow(page, w, h);
 });
 
-/** Every element of the app (and the app's dialog, when one is open) as the page computes it: its
- * type, colours, corners, spacing and the columns of its grids, by its place in the app. */
+/** Every element of the app as the page computes it: its type, colours, corners, spacing, the columns
+ * of its grids and its width (not where the app sets one itself as it runs: a download's progress), by
+ * its place in the app. */
 const looks = (page: Page) => page.evaluate(() => {
   const props = ["font-family", "font-size", "line-height", "font-weight", "letter-spacing", "color", "background-color", "border-top-left-radius", "box-shadow",
     "margin-top", "margin-left", "padding-top", "padding-left", "border-top-width", "border-top-style", "display", "grid-template-columns", "gap", "text-transform",
@@ -255,7 +256,7 @@ const looks = (page: Page) => page.evaluate(() => {
     for (const pe of ["", "::before", "::after"]) {
       const cs = getComputedStyle(el, pe || null);
       if (pe && cs.content === "none") continue;
-      out[path(el) + pe] = props.map((p) => cs.getPropertyValue(p)).join(" | ") + (pe ? ` | ${cs.content}` : "");
+      out[path(el) + pe] = props.map((p) => (p === "width" && el.hasAttribute("style") ? "" : cs.getPropertyValue(p))).join(" | ") + (pe ? ` | ${cs.content}` : "");
     }
   }
   return out;
@@ -557,8 +558,9 @@ test("the popup keeps clear of the sticky header for every node of Flota's first
   }
 });
 
-// One font for every character: each one a page draws (its words, its marks in CSS, the vLLM tabs'
-// contents) has the cell's advance in LabMono, so no glyph from another font bends a row.
+// One font for every character: each one a page draws on the grid (its words, its marks in CSS; not
+// the vLLM app inside its window, which keeps its own fonts) has the cell's advance in LabMono, so no
+// glyph from another font bends a row.
 test("every character the pages draw is the cell's font's, eight pixels wide", async ({ page }) => {
   for (const path of ["/work/bridge/", "/work/flota/", "/work/vllm/"]) {
     await page.goto(`${path}?ascii=1`);
@@ -569,10 +571,11 @@ test("every character the pages draw is the cell's font's, eight pixels wide", a
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         const el = n.parentElement;
-        if (!el || el.closest("svg, script, style, .ascii-src") || parseFloat(getComputedStyle(el).fontSize) === 0) continue;
+        if (!el || el.closest("svg, script, style, .ascii-src, #vdemo") || parseFloat(getComputedStyle(el).fontSize) === 0) continue;
         for (const c of n.nodeValue ?? "") if (c.trim()) drawn.add(c);
       }
       for (const el of document.querySelectorAll("body *")) for (const ps of ["::before", "::after"]) {
+        if (el.closest("#vdemo")) continue;
         const cs = getComputedStyle(el, ps);
         if (!cs.content.startsWith('"') || parseFloat(cs.fontSize) === 0) continue;
         for (const c of cs.content.slice(1, -1).replace(/\\[0-9a-f]+ ?/gi, " ")) if (c.trim()) drawn.add(c);

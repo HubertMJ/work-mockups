@@ -5,7 +5,8 @@ import { audit, scrollThrough, watch } from "./ascii-audit";
 // grid, as the landing page has it. Layout: at phone and desktop widths nothing overflows sideways,
 // the cell is 8 px, the measure and the figures are centred on one axis on whole cells, every box is a
 // whole number of cells and its frame of box-drawing characters is exactly its box, and no text leaves
-// its box; the vLLM mock-up's panels, tiles, cards, charts and dialogs likewise, tab by tab. Motion:
+// its box; on the vLLM page the mock-up sits in such a box, a window on the page's column, and inside
+// it the app is as it is with the mode off, tab by tab and dialog by dialog. Motion:
 // packets ride the drawings and boxes flash, nothing moves off screen or in a hidden tab, reduced
 // motion gives a still route, scrolling on a slow phone and on a desktop runs no long task, and the
 // page never scrolls by itself. The mode: its three ways in, carried from page to page, and the normal
@@ -14,7 +15,8 @@ import { audit, scrollThrough, watch } from "./ascii-audit";
 const PHONES: [number, number][] = [[360, 780], [390, 844], [412, 915]];
 const DESKTOPS: [number, number][] = [[1440, 900], [1920, 1080], [2560, 1440]];
 const DESCRIBED = ".work-note, .term, .wd-figure, .pipeline li";
-const APP = ".vd-panel, .vd-tile, .vd-card, .vd-chart, .vd-tilestat, .vd-dl__item, .vd-conflict__item, .vd-dialog, .vd-about .wd-figure";
+/** The vLLM page's boxes in the mode: the window round the app, the About drawer and its drawing. */
+const FRAMED = ".vd-main, #vd-about, #vd-about .wd-figure";
 const PAGES = [
   { path: "/work/bridge/", boxes: ["note", "the pipeline", "01", "02", "03", "04", "05", "06", "07", "08"], drawings: 1 },
   { path: "/work/flota/", boxes: ["note", "flota status", "one fleet", "the channel", "many fleets"], drawings: 2 },
@@ -161,64 +163,133 @@ test("bridge and Flota on a desktop: the column and the figures share the viewpo
   await checkDescribed(page, DESKTOPS);
 });
 
-/** The mock-up in the mode at one size: every tab, then its dialogs, held to the grid. */
-async function checkApp(page: Page, w: number, h: number) {
+/** The vLLM page in the mode at one size: the window on the page's column and on whole cells, its
+ * frame its box, the app inside it framed nowhere and on screen in every tab; About a box of the
+ * grid at the column's right edge; the app's dialogs its own, over the page as with the mode off. */
+async function checkWindow(page: Page, w: number, h: number) {
   const at = (s: string): string => `${w}x${h} ${s}`;
   await page.setViewportSize({ width: w, height: h });
   await page.goto("/work/vllm/?ascii=1");
-  await expect(page.locator(".vd-panel .box__frame").first()).toBeVisible();
+  await expect(page.locator(".vd-main > .box__frame")).toContainText("MOCK-UP");
   expect(await cellPx(page), at("cell")).toBe(8);
-  const left = await page.locator("#vdemo").evaluate((el) => el.getBoundingClientRect().left);
-  expect(left % 8, at("the app on a cell")).toBe(0);
+  const g = await page.evaluate(() => {
+    const cs = getComputedStyle(document.body), win = document.querySelector<HTMLElement>(".vd-main")!.getBoundingClientRect();
+    const home = document.querySelector(".vd-sitebar__home")!.getBoundingClientRect(), about = document.querySelector(".vd-sitebar__about")!.getBoundingClientRect();
+    const left = Number(getComputedStyle(document.documentElement).getPropertyValue("--left")), cols = parseInt(cs.getPropertyValue("--win"));
+    return { col: [left * 8, (left + cols) * 8], win: [win.left, win.right, win.top, win.bottom], bar: [home.left, about.right], hero: document.querySelectorAll(".ascii-hero").length };
+  });
+  expect(g.win.slice(0, 2), at("the window: the column's edges")).toEqual(g.col);
+  expect(g.bar, at("the bar's words: the column's edges")).toEqual(g.col);
+  expect(g.win[2] % 16, at("the window's top on a row")).toBe(0);
+  expect(g.win[3], at("the window on screen")).toBeLessThanOrEqual(h);
+  expect(g.hero, at("no hero: the mock-up is the picture")).toBe(0);
   for (const id of TABS) {
     await page.locator(`#vd-tab-${id}`).click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     const o = await overflow(page);
     expect(o.wide, at(`${id}: overflowing`)).toEqual([]);
     expect(o.scrollW, at(`${id}: scrollWidth`)).toBe(o.clientW);
-    const list = await boxes(page, APP);
-    if (id !== "playground" && id !== "reservations") expect(list.length, at(`${id}: boxes`)).toBeGreaterThan(0);
+    const list = await boxes(page, FRAMED);
+    expect(list.map((b) => b.title), at(`${id}: the boxes`)).toEqual(["mock-up"]);
     whole(list, at(id));
-    expect(await straight(page, APP), at(id)).toEqual([]);
+    expect(await straight(page, ".vd-main"), at(id)).toEqual([]);
+    expect(await page.locator("#vdemo .box__frame, #vdemo .tui-box").count(), at(`${id}: nothing framed in the app`)).toBe(0);
   }
-  // The dialogs: About with its drawing, a new deployment's form, a log, a conflict.
+  // About: a box of the grid. The app's dialogs (a new deployment's form, a log, a conflict): its own.
   await page.locator("#vd-tab-deployments").click();
+  await page.locator("#vd-about-open").click();
+  const about = page.locator("#vd-about");
+  await expect(about.locator(":scope > .box__frame")).toContainText("ABOUT THIS MOCK-UP");
+  await page.waitForTimeout(500);
+  const b = await about.boundingBox();
+  expect(b!.x % 8, at("about on a cell")).toBe(0);
+  expect(b!.y % 16, at("about on a row")).toBe(0);
+  expect(b!.x + b!.width, at("about: the column's right edge")).toBe(g.col[1]);
+  expect(b!.y + b!.height, at("about on screen")).toBeLessThanOrEqual(h);
+  whole(await boxes(page, "#vd-about, #vd-about .wd-figure"), at("about"));
+  expect(await straight(page, "#vd-about, #vd-about .wd-figure"), at("about")).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
   const dialogs: [string, () => Promise<void>, string][] = [
-    ["about", () => page.locator("#vd-about-open").click(), "ABOUT THIS MOCK-UP"],
-    ["new", () => page.locator('[data-k="new-deployment"]').click(), "NEW DEPLOYMENT"],
-    ["logs", () => page.locator('[data-k="logs:qwen3-32b"]').click(), "LOGS · QWEN3-32B"],
-    ["conflict", () => page.locator('[data-k="pin:model-c"]').click(), "ACTION REJECTED"],
+    ["new", () => page.locator('[data-k="new-deployment"]').click(), "New deployment"],
+    ["logs", () => page.locator('[data-k="logs:qwen3-32b"]').click(), "Logs · qwen3-32b"],
+    ["conflict", () => page.locator('[data-k="pin:model-c"]').click(), "Action rejected"],
   ];
   for (const [name, open, title] of dialogs) {
     await open();
     const dlg = page.locator("dialog[open]");
-    await expect(dlg.locator(":scope > .box__frame")).toContainText(title);
-    await page.waitForTimeout(500);
-    const b = await dlg.boundingBox();
-    expect(b!.x % 8, at(`${name}: dialog on a cell`)).toBe(0);
-    expect(b!.y % 16, at(`${name}: dialog on a row`)).toBe(0);
-    expect(b!.x + b!.width, at(`${name}: dialog on screen`)).toBeLessThanOrEqual(w);
-    expect(b!.y + b!.height, at(`${name}: dialog on screen`)).toBeLessThanOrEqual(h);
-    whole(await boxes(page, `dialog[open], dialog[open] :is(${APP})`), at(name));
-    expect(await straight(page, `dialog[open], dialog[open] :is(${APP})`), at(name)).toEqual([]);
+    await expect(dlg.locator(".vd-dialog__title")).toContainText(title, { ignoreCase: true });
+    await page.waitForTimeout(300);
+    const d = await dlg.evaluate((el) => { const cs = getComputedStyle(el), r = el.getBoundingClientRect(); return { framed: el.querySelectorAll(".box__frame").length, radius: cs.borderTopLeftRadius, mono: cs.fontFamily.includes("LabMono"), border: cs.borderTopWidth, r: [r.left, r.right, r.top, r.bottom] }; });
+    expect({ framed: d.framed, radius: d.radius, mono: d.mono, border: d.border }, at(`${name}: the app's own dialog`)).toEqual({ framed: 0, radius: "14px", mono: false, border: "1px" });
+    expect(d.r[0], at(`${name}: on screen`)).toBeGreaterThanOrEqual(0);
+    expect(d.r[1], at(`${name}: on screen`)).toBeLessThanOrEqual(w);
+    expect(d.r[3], at(`${name}: on screen`)).toBeLessThanOrEqual(h);
     await page.keyboard.press("Escape");
     if (await dlg.count()) await page.keyboard.press("Escape");
     await expect(page.locator("dialog[open]")).toHaveCount(0);
   }
 }
 
-test("the vLLM mock-up on a phone: every tab and dialog on whole cells, its frames its boxes, at 360, 390 and 412", async ({ page }) => {
+test("the vLLM page on a phone: the mock-up in a window on the column, on whole cells, About on the grid, the app's dialogs its own, at 360, 390 and 412", async ({ page }) => {
   test.skip(test.info().project.name !== "phone", "the phone profile");
-  for (const [w, h] of PHONES) await checkApp(page, w, h);
+  for (const [w, h] of PHONES) await checkWindow(page, w, h);
 });
 
-test("the vLLM mock-up on a desktop: every tab and dialog on whole cells, its frames its boxes, at 1440, 1920 and 2560", async ({ page }) => {
+test("the vLLM page on a desktop: the mock-up in a window on the column, on whole cells, About on the grid, the app's dialogs its own, at 1440, 1920 and 2560", async ({ page }) => {
   test.skip(test.info().project.name !== "desktop", "the desktop profile");
-  for (const [w, h] of DESKTOPS) await checkApp(page, w, h);
+  for (const [w, h] of DESKTOPS) await checkWindow(page, w, h);
+});
+
+/** Every element of the app (and the app's dialog, when one is open) as the page computes it: its
+ * type, colours, corners, spacing and the columns of its grids, by its place in the app. */
+const looks = (page: Page) => page.evaluate(() => {
+  const props = ["font-family", "font-size", "line-height", "font-weight", "letter-spacing", "color", "background-color", "border-top-left-radius", "box-shadow",
+    "margin-top", "margin-left", "padding-top", "padding-left", "border-top-width", "border-top-style", "display", "grid-template-columns", "gap", "text-transform",
+    "overflow-wrap", "font-feature-settings", "list-style-type", "text-decoration-line", "width"];
+  const path = (e: Element): string => { const a: string[] = []; for (let n: Element | null = e; n && n.id !== "vdemo"; n = n.parentElement) a.unshift(`${n.tagName.toLowerCase()}${[...n.classList].map((c) => `.${c}`).join("")}:${[...n.parentElement!.children].indexOf(n)}`); return a.join(">"); };
+  const out: Record<string, string> = {};
+  const root = document.getElementById("vdemo")!;
+  for (const el of [root, ...root.querySelectorAll("*")]) {
+    if (!el.getClientRects().length) continue;
+    for (const pe of ["", "::before", "::after"]) {
+      const cs = getComputedStyle(el, pe || null);
+      if (pe && cs.content === "none") continue;
+      out[path(el) + pe] = props.map((p) => cs.getPropertyValue(p)).join(" | ") + (pe ? ` | ${cs.content}` : "");
+    }
+  }
+  return out;
+});
+
+// Native inside the window: the app at one viewport in the mode is, element by element, the app with
+// the mode off in a viewport as wide as the window's inside (the app lays itself out by its room's
+// width, src/vllm/demo/demo.css), in every tab and with a dialog open.
+test("inside the window the app is the normal one: every element as with the mode off in a screen as wide as the window, in every tab", async ({ page }) => {
+  const name = test.info().project.name;
+  test.skip(name !== "phone" && name !== "desktop", "the phone and the desktop profile");
+  const errors = watch(page);
+  const [w, h] = name === "phone" ? [390, 844] : [1440, 900];
+  await page.setViewportSize({ width: w, height: h });
+  await page.goto("/work/vllm/?ascii=1");
+  await expect(page.locator(".vd-main > .box__frame")).toBeVisible();
+  const inner = await page.locator(".vd-main").evaluate((m) => { const cs = getComputedStyle(m); return m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); });
+  const seen: Record<string, Record<string, string>> = {};
+  for (const id of TABS) { await page.locator(`#vd-tab-${id}`).click(); await page.waitForTimeout(300); seen[id] = await looks(page); }
+  await page.setViewportSize({ width: inner, height: h });
+  await page.goto("/work/vllm/?ascii=0");
+  await expect(page.locator(".vd-panel").first()).toBeVisible();
+  for (const id of TABS) {
+    await page.locator(`#vd-tab-${id}`).click();
+    await page.waitForTimeout(300);
+    const plain = await looks(page);
+    const diff = Object.keys({ ...plain, ...seen[id] }).filter((k) => plain[k] !== seen[id][k]).map((k) => `${k.slice(-90)}: ${plain[k] ?? "-"} ≠ ${seen[id][k] ?? "-"}`);
+    expect(diff, `${id}: the app in the window`).toEqual([]);
+  }
+  expect(errors).toEqual([]);
 });
 
 // The mock-up works in the mode: a start runs to Running, an edit asks for a restart, a chart reads
-// out the moment under the pointer, and the frames follow the cards as they are redrawn.
+// out the moment under the pointer, and nothing the app redraws is framed.
 test("in the mode the mock-up still works: a start, an edit, a dialog, a chart's readout", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -227,11 +298,8 @@ test("in the mode the mock-up still works: a start, an edit, a dialog, a chart's
   const card = page.locator('.vd-card[data-alias="model-b"]');
   await card.getByRole("button", { name: "Start" }).click();
   await expect(card.locator("[data-status]")).toHaveText(/starting/i);
-  await expect(page.locator('.vd-card[data-alias="model-b"] > .box__frame')).toHaveCount(1);
   await expect(page.locator('.vd-card[data-alias="model-b"] [data-status]')).toHaveText(/running/i, { timeout: 10_000 });
-  await expect(page.locator('.vd-card[data-alias="model-b"] > .box__frame')).toHaveCount(1);
-  // Every card framed once, whatever was redrawn.
-  expect(await page.locator(".vd-card").count()).toBe(await page.locator(".vd-card > .box__frame").count());
+  expect(await page.locator("#vdemo .box__frame").count(), "nothing in the app framed, whatever was redrawn").toBe(0);
   await page.locator('[data-k="edit:qwen3-32b"]').click();
   const dlg = page.getByRole("dialog", { name: "Edit qwen3-32b" });
   await expect(dlg).toBeVisible();
@@ -262,7 +330,7 @@ test("the audit on every page: frames closed, text in its box, eyebrows whole, n
     expect(await audit(page), p.path).toEqual([]);
   }
   await page.goto("/work/vllm/?ascii=1");
-  await expect(page.locator(".vd-panel .box__frame").first()).toBeVisible();
+  await expect(page.locator(".vd-main > .box__frame")).toBeVisible();
   for (const id of TABS) {
     await page.locator(`#vd-tab-${id}`).click();
     await expect(page.locator(`#vd-tab-${id}`)).toHaveAttribute("aria-selected", "true");
@@ -275,7 +343,8 @@ test("the audit on every page: frames closed, text in its box, eyebrows whole, n
 });
 
 test("the normal look is untouched when the mode is off, and the grid comes and goes with it, on every page", async ({ page }) => {
-  for (const [path, sel, border] of [["/work/flota/", ".term", "1px"], ["/work/bridge/", ".pipeline li", "1px"], ["/work/vllm/", ".vd-panel", "1px"]] as const) {
+  // The vLLM mock-up keeps its own borders in the mode: it sits in the window as it is.
+  for (const [path, sel, border, inMode] of [["/work/flota/", ".term", "1px", "0px"], ["/work/bridge/", ".pipeline li", "1px", "0px"], ["/work/vllm/", ".vd-panel", "1px", "1px"]] as const) {
     const look = () => page.evaluate((sel) => ({ font: getComputedStyle(document.body).fontFamily.includes("LabMono"), frames: document.querySelectorAll(".box__frame").length, cols: document.documentElement.style.getPropertyValue("--cols"), border: getComputedStyle(document.querySelector(sel)!).borderTopWidth, titled: document.querySelectorAll(".vd-boxed-h, .tui-box").length }), sel);
     await page.goto(path);
     await expect(page.locator(sel).first()).toBeVisible();
@@ -283,8 +352,8 @@ test("the normal look is untouched when the mode is off, and the grid comes and 
     expect(await look(), path).toEqual({ font: false, frames: 0, cols: "", border, titled: 0 });
     await page.keyboard.type("ascii");
     await expect(page.locator("html")).toHaveClass(/ascii/);
-    await expect.poll(() => page.locator(".box__frame").count()).toBeGreaterThan(2);
-    expect(await page.evaluate((sel) => ({ font: getComputedStyle(document.body).fontFamily.includes("LabMono"), cols: Number(document.documentElement.style.getPropertyValue("--cols")) > 0, border: getComputedStyle(document.querySelector(sel)!).borderTopWidth }), sel), path).toEqual({ font: true, cols: true, border: "0px" });
+    await expect.poll(() => page.locator(".box__frame").count()).toBeGreaterThanOrEqual(2);
+    expect(await page.evaluate((sel) => ({ font: getComputedStyle(document.body).fontFamily.includes("LabMono"), cols: Number(document.documentElement.style.getPropertyValue("--cols")) > 0, border: getComputedStyle(document.querySelector(sel)!).borderTopWidth }), sel), path).toEqual({ font: true, cols: true, border: inMode });
     await page.keyboard.type("ascii");
     await expect(page.locator("html")).not.toHaveClass(/ascii/);
     expect(await look(), path).toEqual({ font: false, frames: 0, cols: "", border, titled: 0 });
@@ -300,7 +369,7 @@ test("the mode turns on by link, by five taps on the title, and follows the visi
   await expect(page.locator(".pipeline li > .box__frame")).toHaveCount(8);
   await page.goto("/work/vllm/");
   await expect(page.locator("html")).toHaveClass(/ascii/);
-  await expect(page.locator(".vd-panel > .box__frame").first()).toBeVisible();
+  await expect(page.locator(".vd-main > .box__frame")).toBeVisible();
   await page.goto("/work/vllm/?ascii=0");
   await expect(page.locator("html")).not.toHaveClass(/ascii/);
   await page.goto("/work/flota/");

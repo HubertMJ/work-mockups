@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // The heroes of the three /work/ pages in ASCII mode (src/hero): each page's system drawn in
-// characters and moving. Layout: beside the title where the screen is wide (column 74 of the measure
-// on bridge and Flota, the app's top right on the vLLM mock-up), under it where it is not, never on a
+// characters and moving. Layout: beside the title where the screen is wide (flush with the column's
+// right edge on bridge and Flota, the app's top right on the vLLM mock-up), under it where it is not, never on a
 // phone; on the cell grid, never past the viewport's edge. Motion: 30 frames a second while on screen,
 // none off screen, in a hidden tab or paused, one still frame under reduced motion. Cost: no long task
 // while scrolling, on a desktop and throttled four times, and on a slow phone. Story: a click plays a
@@ -59,7 +59,7 @@ for (const pg of PAGES) {
           const cols = Math.max(...[...document.querySelectorAll(".ascii-hero__l")].flatMap((p) => (p.textContent ?? "").split("\n").map((row) => [...row].length)));
           const rows = Math.max(...[...document.querySelectorAll(".ascii-hero__l")].map((p) => (p.textContent ?? "").split("\n").length - 1));
           return {
-            side: document.querySelector(".ascii-hero")!.classList.contains("ascii-hero--side"),
+            side: document.querySelector(".ascii-hero")!.classList.contains("ascii-hero--side"), col: Number(getComputedStyle(document.documentElement).getPropertyValue("--col")),
             left: hero.left, right: hero.right, top: hero.top, bottom: hero.bottom, width: scene.width, height: scene.height, cols, rows,
             capScroll: cap.scrollWidth, capWidth: cap.getBoundingClientRect().width,
             wrap: r(".work-hero .wrap"), lead: r(".work-hero .hero__lead"), h1: r(".work-hero h1"), note: r(".work-hero .work-note"),
@@ -92,7 +92,7 @@ for (const pg of PAGES) {
           expect(Math.round(l.left - l.wrap!.left) % 8, `${w}: on the measure's columns`).toBe(0);
           if (w >= 1440) {
             expect(l.side, `${w}: beside the title`).toBe(true);
-            expect(l.left, `${w}: at column 74 of the measure`).toBe(l.wrap!.left + 74 * 8);
+            expect(Math.round(l.right), `${w}: flush with the column's right edge`).toBe(l.wrap!.left + l.col * 8);
             expect(l.left, `${w}: clear of the lead`).toBeGreaterThanOrEqual(l.lead!.right);
             expect(l.left, `${w}: clear of the title`).toBeGreaterThanOrEqual(l.h1!.right);
             expect(l.top, `${w}: level with the hero's top`).toBe(l.wrap!.top);

@@ -24,18 +24,15 @@ html.ascii .work-note { width: calc(72 * var(--cw)); max-width: 100%; margin: va
 html.ascii #main .section:not([data-group]) > .wrap > .section__head > .eyebrow::before { content: "┌─[ " counter(section, decimal-leading-zero) " · "; color: var(--text-faint); }
 
 /* ---------- the terminals ---------- */
-/* As wide as their longest lines where the screen has the columns (120), centred on the measure's
- * axis on whole cells; narrower, the measure, and a long line wraps as a terminal wraps it. */
-html.ascii .term { --tw: min(var(--fig), 120); width: calc(var(--tw) * var(--cw)); max-width: none;
-  margin: 0 0 0 calc((var(--fig-left) - var(--left)) * var(--cw));
-  margin: 0 0 0 calc((var(--fig-left) - var(--left)) * var(--cw) + round(down, (var(--fig) - var(--tw)) * var(--cw) / 2, var(--cw)));
+/* The column's whole width, its edges; a long line wraps as a terminal wraps it. */
+html.ascii .term { width: calc(var(--col) * var(--cw)); max-width: none; margin: 0;
   overflow: visible; white-space: break-spaces; overflow-wrap: anywhere; color: var(--text); font-family: var(--font-mono); }
 html.ascii .term + .wd-figure { margin-top: calc(2 * var(--row)); }
 
 /* ---------- the figures ---------- */
-/* The figure breaks out of the measure so the wide drawing has its columns on a desktop: as wide as
- * the figure's columns, centred on the measure's axis by its own whole-cell offset. */
-html.ascii .wd-figure { width: calc(var(--fig) * var(--cw)); max-width: none; margin: var(--row) 0 0 calc((var(--fig-left) - var(--left)) * var(--cw)); }
+/* The figure takes the column's whole width, past the measure, so it shares the column's edges with
+ * the header and the hero. */
+html.ascii .wd-figure { width: calc(var(--col) * var(--cw)); max-width: none; margin: var(--row) 0 0; }
 html.ascii .wd-figure figcaption { margin-top: var(--row); max-width: calc(92 * var(--cw)); }
 /* Every drawn character one cell, whatever the module fitted: a drawing may come out a column wider
  * than it asked for (svg.ts rescales without its two columns of margin), and then shrinking its font

@@ -9,8 +9,8 @@
 // size and draws a frame for a moment of its round; a click plays a round, and one plays of its own
 // now and then.
 //
-// Beside the title where the screen is wide (column 74 of the measure on the description pages, the
-// app's top right on the mock-up), under it where it is not, never on a phone. Nothing while off
+// Beside the title where the screen is wide (flush with the column's right edge on the description
+// pages, the app's top right on the mock-up), under it where it is not, never on a phone. Nothing while off
 // screen, in a hidden tab, paused by the visitor, or under reduced motion (one still frame then). No
 // canvas, no WebGL, no HTML strings, no inline styles but the sizes set through CSSOM; text nodes only.
 
@@ -18,6 +18,8 @@ import { gridWidth } from "../ascii/tui";
 
 export const FPS = 30;
 const CELL_W = 8, ROW_H = 16;
+/** The screen's width in cells from which the picture stands beside the title (1440 px). */
+const SIDE = 180;
 
 export type V3 = [number, number, number];
 export const norm = ([x, y, z]: V3): V3 => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
@@ -300,14 +302,14 @@ export function mountHero(where: Where, scene: Scene, name: string, still: boole
   function size(): void {
     const cs = getComputedStyle(document.documentElement);
     const total = Math.floor(gridWidth() / CELL_W);
-    const left = parseInt(cs.getPropertyValue("--left")) || 0, cols = parseInt(cs.getPropertyValue("--cols")) || 40, fig = parseInt(cs.getPropertyValue("--fig")) || 40;
+    const cols = parseInt(cs.getPropertyValue("--cols")) || 40, fig = parseInt(cs.getPropertyValue("--fig")) || 40;
     let W: number, H: number, measure: number;
     if (where.mode === "hero") {
-      // Beside the words (72 columns of them, two of gap) when 48 columns are left to the viewport's
-      // edge, eight of them kept clear; up to 64. Under the words otherwise, and smaller.
-      const room = total - left - 74 - 8;
-      side = room >= 48;
-      W = side ? Math.min(64, room) : Math.min(48, cols);
+      // Beside the words from 1440 px (180 cells: the column's 120 and room either side of it), 64
+      // columns flush with the column's right edge, the words keeping to the rest less two of gap
+      // (hero.css). Under the words otherwise, and smaller.
+      side = total >= SIDE;
+      W = side ? 64 : Math.min(48, cols);
       H = Math.round((W * 5) / 16);
       measure = cols;
     } else {

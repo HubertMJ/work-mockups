@@ -128,17 +128,27 @@ async function checkDescribed(page: Page, sizes: [number, number][]) {
       const list = await boxes(page, DESCRIBED);
       expect(list.map((b) => b.title)).toEqual(p.boxes);
       whole(list, at);
-      // One axis: the column, the header, every figure and drawing centred within a cell of it, on whole cells.
+      // One column: the header, the hero, every figure and terminal share its left edge and none passes
+      // its right; the header, the figures and the terminals are its whole width; the column and every
+      // drawing centred within a cell of the viewport's axis; on whole cells.
       const axis = await page.evaluate(() => {
         const mid = (el: Element): number => { const b = el.getBoundingClientRect(); return (b.left + b.right) / 2; };
+        const cs = getComputedStyle(document.documentElement);
+        const edge = (s: string) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => { const b = e.getBoundingClientRect(); return [s, b.left, b.right] as [string, number, number]; });
         return {
           axis: document.documentElement.clientWidth / 2,
-          mids: [".hero .wrap", ".site-header__inner", ".wd-figure", "pre.ascii-dg:not([hidden])", ".term"].flatMap((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => [s, mid(e)] as [string, number])),
+          col: [Number(cs.getPropertyValue("--left")) * 8, (Number(cs.getPropertyValue("--left")) + Number(cs.getPropertyValue("--col"))) * 8],
+          mids: [".site-header__inner", ".wd-figure", "pre.ascii-dg:not([hidden])", ".term"].flatMap((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => [s, mid(e)] as [string, number])),
+          full: [".site-header__inner", ".wd-figure", ".term"].flatMap(edge),
+          inside: [".hero .wrap", ".hero .wrap > *", ".ascii-hero", "main .wrap"].flatMap(edge),
           lefts: [".hero .wrap", ".wd-figure", ".term", ".work-note"].flatMap((s) => [...document.querySelectorAll(s)].map((e) => [s, e.getBoundingClientRect().left] as [string, number])),
           eyebrows: [...document.querySelectorAll(".eyebrow")].map((e) => ({ close: getComputedStyle(e, "::after").content, right: e.getBoundingClientRect().right })),
         };
       });
       for (const [name, x] of axis.mids) expect(Math.abs(x - axis.axis), `${at}: ${name} off the axis by ${(x - axis.axis).toFixed(1)} px`).toBeLessThanOrEqual(8);
+      for (const [name, l, r] of axis.full) expect([l, r], `${at}: ${name} the column's edges`).toEqual(axis.col);
+      for (const [name, l, r] of axis.inside) { expect(l, `${at}: ${name} from the column's left edge`).toBeGreaterThanOrEqual(axis.col[0]); expect(r, `${at}: ${name} not past the column's right edge`).toBeLessThanOrEqual(axis.col[1]); }
+      expect(axis.inside.filter(([n]) => n === ".hero .wrap").map(([, l]) => l), `${at}: the hero at the column's left edge`).toEqual([axis.col[0]]);
       for (const [name, x] of axis.lefts) expect(x % 8, `${at}: ${name} on a cell`).toBe(0);
       for (const e of axis.eyebrows) { expect(e.close, `${at}: an eyebrow's closing bracket`).toMatch(/\]──/); expect(e.right, `${at}: an eyebrow on screen`).toBeLessThanOrEqual(w); }
       expect(await straight(page, DESCRIBED), at).toEqual([]);
@@ -156,7 +166,7 @@ test("bridge and Flota on a phone: nothing overflows, every box is whole cells a
   await checkDescribed(page, PHONES);
 });
 
-test("bridge and Flota on a desktop: the column and the figures share the viewport's axis and every frame is its box, at 1440, 1920 and 2560", async ({ page }) => {
+test("bridge and Flota on a desktop: the header, the hero, the words and the figures share the column's edges, the column on the viewport's axis, and every frame is its box, at 1440, 1920 and 2560", async ({ page }) => {
   test.skip(test.info().project.name !== "desktop", "the desktop profile");
   await checkDescribed(page, DESKTOPS);
 });
@@ -405,7 +415,7 @@ test("scrolling on a desktop at 1920x1080 has no long task and keeps its frames 
   }
 });
 
-// The drawings' motion: packets ride (shade and a dot), a box reached flashes with its words untouched,
+// The drawings' motion: packets ride (a dot and its tail of dots), a box reached flashes with its words untouched,
 // and all of it waits while the drawing is off screen or the tab hidden.
 test("packets ride Flota's drawings and boxes flash, the words stay, and the motion pauses off screen and in a hidden tab", async ({ page }) => {
   await page.goto("/work/flota/?ascii=1");
@@ -414,7 +424,7 @@ test("packets ride Flota's drawings and boxes flash, the words stay, and the mot
   await dg.evaluate((pre) => pre.scrollIntoView({ block: "center", behavior: "instant" }));
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll(".ascii-pk.pk")].some((e) => parseFloat(getComputedStyle(e).opacity) > 0.5)), { timeout: 8000 }).toBe(true);
   await expect.poll(() => page.locator(".ascii-dg-lit").count(), { timeout: 12000 }).toBeGreaterThan(0);
-  expect(await page.locator(".ascii-dg-pk:not([hidden])").first().evaluate((el) => (el.textContent ?? "").replace(/[█▓▒░•·\s]/g, ""))).toBe("");
+  expect(await page.locator(".ascii-dg-pk:not([hidden])").first().evaluate((el) => (el.textContent ?? "").replace(/[●•·\s]/g, ""))).toBe("");
   const letters = (): Promise<string> => dg.evaluate((pre) => (pre.textContent ?? "").replace(/[^\p{L}\p{N}\n]/gu, " "));
   const first = await letters();
   for (let i = 0; i < 4; i++) { await page.waitForTimeout(500); expect(await letters(), `sample ${i}`).toBe(first); }

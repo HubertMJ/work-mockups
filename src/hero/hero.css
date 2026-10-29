@@ -33,11 +33,14 @@ html.ascii .ascii-hero__pause[hidden] { display: none; }
 html.ascii .ascii-hero__log { margin: 0; padding: 0 0 0 calc(2 * var(--cw)); height: calc(3 * var(--row)); border: 0; background: none; font: inherit; line-height: var(--row); color: var(--text-muted); white-space: pre; overflow: hidden; }
 html.ascii .ascii-hero__log--dim { color: var(--text-faint); }
 
-/* ---------- on a description page: beside the title, at column 74 of the measure ---------- */
-/* As tall as the picture with its caption and log; the words keep to 72 columns beside it. */
+/* ---------- on a description page: beside the title, flush with the column's right edge ---------- */
+/* As tall as the picture with its caption and log; the words keep to the column's rest beside it,
+ * less two of gap, so the words and the picture share the column's edges. */
 html.ascii .ascii-hero-host--hero { position: relative; min-height: calc(var(--hero-rows, 0) * var(--row)); }
-html.ascii .ascii-hero-host--hero.ascii-hero-side :is(h1, .hero__lead) { max-width: calc(72 * var(--cw)); }
-html.ascii .ascii-hero-host--hero .ascii-hero--side { position: absolute; top: 0; left: calc(74 * var(--cw)); margin: 0; }
+html.ascii .ascii-hero-host--hero.ascii-hero-side :is(h1, .hero__lead, .work-note) { max-width: calc((var(--col) - var(--hero-cols) - 2) * var(--cw)); }
+/* Opaque, as the page's frames are: the field passes behind the picture, not through it. */
+html.ascii .ascii-hero-host--hero .ascii-hero__scene { background: var(--bg); }
+html.ascii .ascii-hero-host--hero .ascii-hero--side { position: absolute; top: 0; left: calc((var(--col) - var(--hero-cols)) * var(--cw)); margin: 0; }
 
 /* ---------- in the mock-up: the app's top right, under its clock ---------- */
 /* Beside the title, the tabs and the status line, which keep clear of it; the panels start below it.

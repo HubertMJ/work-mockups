@@ -5,7 +5,7 @@
 // (a sphere, a column, a raised box: each cell's brightness its character's density, in five
 // greens), the lines and the packets that ride them, the caption of the round's phases with its
 // pause control, the log typed under the picture as the phases happen, the sizing, and the loop.
-// Each page's picture is a Scene (src/hero/vllm.ts, bridge.ts, flota.ts): it lays itself out for a
+// Each page's picture is a Scene (src/hero/bridge.ts, flota.ts): it lays itself out for a
 // size and draws a frame for a moment of its round; a click plays a round, and one plays of its own
 // now and then.
 //

@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// The heroes of the three /work/ pages in ASCII mode (src/hero): each page's system drawn in
-// characters and moving. Layout: beside the title where the screen is wide (flush with the column's
-// right edge on bridge and Flota, the app's top right on the vLLM mock-up), under it where it is not, never on a
+// The heroes of bridge and Flota in ASCII mode (src/hero; the vLLM page has none, its mock-up is its
+// picture): each page's system drawn in characters and moving. Layout: beside the title where the
+// screen is wide (flush with the column's right edge), under it where it is not, never on a
 // phone; on the cell grid, never past the viewport's edge. Motion: 30 frames a second while on screen,
 // none off screen, in a hidden tab or paused, one still frame under reduced motion. Cost: no long task
 // while scrolling, on a desktop and throttled four times, and on a slow phone. Story: a click plays a
@@ -10,7 +10,6 @@ import { expect, test, type Page } from "@playwright/test";
 
 const WIDTHS: [number, number][] = [[360, 780], [390, 844], [1024, 768], [1440, 900], [1920, 1080], [2560, 1440]];
 const PAGES = [
-  { name: "vllm", path: "/work/vllm/", words: ["admit", "place", "start", "serve"], log: [/\d\d:\d\d:\d\d +manager +\S+ → gpu\d · /, /\d\d:\d\d:\d\d +engine +up in \d+ s · minUtil 0\.\d\d/, /\d\d:\d\d:\d\d +gateway +200 · \d+ tokens streamed/] },
   { name: "bridge", path: "/work/bridge/", words: ["mention", "queue", "run", "reply"], log: [/\d\d:\d\d:\d\d +webhook +#\d+ @agent · signed · queued/, /\d\d:\d\d:\d\d +worker +run-[0-9a-f]{4} · own checkout · tests ✓/, /\d\d:\d\d:\d\d +bridge +PR #\d+ → #\d+ · answered/] },
   { name: "flota", path: "/work/flota/", words: ["plan", "sections", "merge", "main"], log: [/\d\d:\d\d:\d\d +pm +3 tasks → api · ui · docs/, /\d\d:\d\d:\d\d +merger +3 branches rebased · tests ✓/, /\d\d:\d\d:\d\d +main +[0-9a-f]{6} merged/] },
 ] as const;
@@ -63,8 +62,6 @@ for (const pg of PAGES) {
             left: hero.left, right: hero.right, top: hero.top, bottom: hero.bottom, width: scene.width, height: scene.height, cols, rows,
             capScroll: cap.scrollWidth, capWidth: cap.getBoundingClientRect().width,
             wrap: r(".work-hero .wrap"), lead: r(".work-hero .hero__lead"), h1: r(".work-hero h1"), note: r(".work-hero .work-note"),
-            app: r(".vdemo--full"), tabs: r(".vd-tabs"), status: r(".vd-status"), tools: r(".vd-top__tools"), panels: r(".vd-panels"),
-            lastTab: r(".vd-tab:last-child"), statusText: (() => { const s = document.querySelector(".vd-status"); if (!s) return null; const range = document.createRange(); range.selectNodeContents(s); return range.getBoundingClientRect(); })(),
           };
         });
         expect(l.right, `${w}: clear of the viewport's edge`).toBeLessThanOrEqual(w - (l.side ? 16 : 0));
@@ -73,33 +70,16 @@ for (const pg of PAGES) {
         expect(l.cols * 8, `${w}: no row of the drawing wider than the picture`).toBeLessThanOrEqual(l.width);
         expect(l.rows * 16, `${w}: no more rows than the picture`).toBeLessThanOrEqual(l.height);
         expect(l.capScroll, `${w}: the caption fits its row`).toBeLessThanOrEqual(Math.round(l.capWidth) + 1);
-        if (pg.name === "vllm") {
-          const app = l.app!;
-          expect(Math.round(l.left - app.left) % 8, `${w}: on the app's columns`).toBe(0);
-          if (w >= 1440) {
-            expect(l.side, `${w}: in the app's top right`).toBe(true);
-            expect(Math.round(l.right), `${w}: at the app's right edge`).toBe(Math.round(app.right));
-            expect(l.top, `${w}: under the clock`).toBeGreaterThanOrEqual(l.tools!.bottom);
-            expect(l.left, `${w}: clear of the tabs`).toBeGreaterThanOrEqual(l.lastTab!.right);
-            expect(l.left, `${w}: clear of the status line`).toBeGreaterThanOrEqual(l.statusText!.right);
-            expect(l.panels!.top, `${w}: the panels below it`).toBeGreaterThanOrEqual(l.bottom);
-          } else {
-            expect(l.side, `${w}: under the status line`).toBe(false);
-            expect(l.top, `${w}: below the status line`).toBeGreaterThanOrEqual(l.status!.bottom);
-            expect(l.panels!.top, `${w}: the panels below it`).toBeGreaterThanOrEqual(l.bottom);
-          }
+        expect(Math.round(l.left - l.wrap!.left) % 8, `${w}: on the measure's columns`).toBe(0);
+        if (w >= 1440) {
+          expect(l.side, `${w}: beside the title`).toBe(true);
+          expect(Math.round(l.right), `${w}: flush with the column's right edge`).toBe(l.wrap!.left + l.col * 8);
+          expect(l.left, `${w}: clear of the lead`).toBeGreaterThanOrEqual(l.lead!.right);
+          expect(l.left, `${w}: clear of the title`).toBeGreaterThanOrEqual(l.h1!.right);
+          expect(l.top, `${w}: level with the hero's top`).toBe(l.wrap!.top);
         } else {
-          expect(Math.round(l.left - l.wrap!.left) % 8, `${w}: on the measure's columns`).toBe(0);
-          if (w >= 1440) {
-            expect(l.side, `${w}: beside the title`).toBe(true);
-            expect(Math.round(l.right), `${w}: flush with the column's right edge`).toBe(l.wrap!.left + l.col * 8);
-            expect(l.left, `${w}: clear of the lead`).toBeGreaterThanOrEqual(l.lead!.right);
-            expect(l.left, `${w}: clear of the title`).toBeGreaterThanOrEqual(l.h1!.right);
-            expect(l.top, `${w}: level with the hero's top`).toBe(l.wrap!.top);
-          } else {
-            expect(l.side, `${w}: under the words`).toBe(false);
-            expect(l.top, `${w}: below the note`).toBeGreaterThanOrEqual(l.note!.bottom);
-          }
+          expect(l.side, `${w}: under the words`).toBe(false);
+          expect(l.top, `${w}: below the note`).toBeGreaterThanOrEqual(l.note!.bottom);
         }
       }
     });
@@ -124,16 +104,13 @@ for (const pg of PAGES) {
       await page.locator(".ascii-hero__pause").click();
       await page.waitForTimeout(500);
       expect(await frames(page), "frames once played again").toBeGreaterThan(c + 5);
-      // Off screen: nothing drawn. (The mock-up's window does not scroll: its panels do; the hero is
-      // taken out of view as a narrower window does, hidden.)
-      if (pg.name === "vllm") await page.evaluate(() => { document.querySelector<HTMLElement>(".ascii-hero")!.style.setProperty("transform", "translateY(-200vh)"); });
-      else await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+      // Off screen: nothing drawn.
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
       await page.waitForTimeout(400);
       const d = await frames(page);
       await page.waitForTimeout(800);
       expect(await frames(page), "frames off screen").toBe(d);
-      if (pg.name === "vllm") await page.evaluate(() => { document.querySelector<HTMLElement>(".ascii-hero")!.style.removeProperty("transform"); });
-      else await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       await page.waitForTimeout(400);
       const e = await frames(page);
       await page.waitForTimeout(400);

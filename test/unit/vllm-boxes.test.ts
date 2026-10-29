@@ -1,9 +1,10 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { mountBoxes } from "../../src/vllm/demo/boxes";
+import { mountBoxes, WINDOW_TITLE } from "../../src/vllm/demo/boxes";
 
-// ASCII mode's frames for the vLLM mock-up (src/vllm/demo/boxes.ts): every box framed as it comes,
-// its heading the frame's title, framed again when the app redraws its children, and all of it taken
-// away with the mode. (jsdom lays nothing out: a frame here is the element the grid draws into.)
+// ASCII mode's frames on the vLLM page (src/vllm/demo/boxes.ts): the window round the mock-up, titled,
+// and the About drawer, titled by its heading, which steps back for screen readers; nothing of the app
+// inside the window framed, not even what it adds later; all of it taken away with the mode. (jsdom
+// lays nothing out: a frame here is the element the grid draws into.)
 
 beforeAll(() => {
   // jsdom has no ResizeObserver; the frames only need one to exist.
@@ -18,61 +19,62 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-function app(): HTMLElement {
-  const root = document.createElement("div");
-  root.className = "vdemo";
+function page(): { main: HTMLElement; app: HTMLElement; about: HTMLElement } {
+  const main = document.createElement("main");
+  main.className = "vd-main";
+  const app = document.createElement("div");
+  app.id = "vdemo";
+  app.className = "vdemo vdemo--full";
   const panel = document.createElement("section");
   panel.className = "vd-panel";
   const h3 = document.createElement("h3");
   h3.className = "vd-h";
   h3.textContent = "Active deployments";
-  panel.append(h3, document.createElement("div"));
-  root.append(panel);
-  document.body.append(root);
-  return root;
+  panel.append(h3);
+  app.append(panel);
+  main.append(app);
+  const about = document.createElement("dialog");
+  about.id = "vd-about";
+  about.className = "vd-dialog vd-drawer";
+  const head = document.createElement("h2");
+  head.className = "vd-dialog__title";
+  head.textContent = "About this mock-up";
+  about.append(head);
+  document.body.append(main, about);
+  return { main, app, about };
 }
 
-describe("the vLLM mock-up's frames in ASCII mode", () => {
-  it("frames the boxes there are, titled by their heading, which steps back for screen readers", () => {
-    app();
+describe("the vLLM page's frames in ASCII mode", () => {
+  it("frames the window, titled, and the About drawer, titled by its heading, which steps back for screen readers", () => {
+    const { main, about } = page();
     off = mountBoxes();
-    const panel = document.querySelector<HTMLElement>(".vd-panel")!;
-    expect(panel.classList.contains("tui-box")).toBe(true);
-    expect(panel.firstElementChild?.className).toBe("box__frame");
-    expect(panel.dataset.title).toBe("active deployments");
-    expect(panel.querySelector("h3")!.classList.contains("vd-boxed-h")).toBe(true);
+    expect(main.classList.contains("tui-box")).toBe(true);
+    expect(main.firstElementChild?.className).toBe("box__frame");
+    expect(main.dataset.title).toBe(WINDOW_TITLE);
+    expect(about.firstElementChild?.className).toBe("box__frame");
+    expect(about.dataset.title).toBe("about this mock-up");
+    expect(about.querySelector("h2")!.classList.contains("vd-boxed-h")).toBe(true);
   });
 
-  it("frames a box the app adds later (a card, a dialog), and lets go of one it removes", async () => {
-    const root = app();
+  it("leaves the app inside the window as it is: none of its boxes framed, nor one it adds later", async () => {
+    const { app } = page();
     off = mountBoxes();
     const card = document.createElement("article");
     card.className = "vd-card";
-    card.textContent = "model-b";
-    root.append(card);
+    app.append(card);
+    const dlg = document.createElement("dialog");
+    dlg.className = "vd-dialog";
+    app.append(dlg);
     await tick();
-    expect(card.querySelectorAll(":scope > .box__frame")).toHaveLength(1);
-    expect(card.dataset.title).toBeUndefined();
-    card.remove();
-    await tick();
-    expect(card.classList.contains("tui-box")).toBe(false);
-  });
-
-  it("draws a box's frame again when the app replaces the box's children", async () => {
-    app();
-    off = mountBoxes();
-    const panel = document.querySelector<HTMLElement>(".vd-panel")!;
-    panel.replaceChildren(document.createElement("p"));
-    await tick();
-    expect(panel.querySelectorAll(":scope > .box__frame")).toHaveLength(1);
+    expect(app.querySelectorAll(".box__frame, .tui-box, .vd-boxed-h, [data-title]")).toHaveLength(0);
   });
 
   it("takes every frame, title and hidden heading away with the mode", () => {
-    app();
+    const { main, about } = page();
     const done = mountBoxes();
     done();
-    const panel = document.querySelector<HTMLElement>(".vd-panel")!;
     expect(document.querySelectorAll(".box__frame, .tui-box, .vd-boxed-h")).toHaveLength(0);
-    expect(panel.dataset.title).toBeUndefined();
+    expect(main.dataset.title).toBeUndefined();
+    expect(about.dataset.title).toBeUndefined();
   });
 });

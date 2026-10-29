@@ -1,43 +1,50 @@
 // The bridge page's hero in ASCII mode (src/hero/base.ts draws it): an issue's thread on the forge at
-// the left, the agent over the queue in the middle, the isolated run at the right: lit frames round
-// the thread and the run, the agent a lit sphere, the queue's slots lit bars. A round is a
-// request: someone mentions the agent in the thread; the webhook's job drops into the queue and
-// through it; the run ticks in its own checkout (its clock, its progress, the diff, the quality
-// passes); and a pull request comes back along the bottom into the same thread.
+// the left, the agent over its queue in the middle, the isolated run at the right, each a plain frame
+// on whole cells as the page's own are, joined by lines that leave one frame and end in an arrowhead
+// at the next. A round is a request: someone mentions the agent in the thread; the webhook's job
+// drops into the queue and through it; the run ticks in its own checkout (its clock, its progress,
+// the diff, the quality passes); and a pull request comes back along the bottom into the same thread.
 
-import { Canvas, G, LI, Path, norm, type Round, type Scene } from "./base";
+import { Canvas, G, LI, Path, type Round, type Scene } from "./base";
 
 const AT: [number, number, number, number] = [0, 1.6, 3.0, 6.2];
 const END = 8.0;
 const SLOTS = 4;
 const SPIN = "-\\|/";
 
+type Cell = [number, number];
 interface Comment { who: "other" | "you" | "agent"; text: string; bars: number[] }
+
+/** A packet's way along a line of cells: through the cells' centres. */
+const along = (pts: Cell[]): Path => new Path(pts.map(([c, r]) => [c + 0.5, r + 0.5]));
 
 export function bridgeScene(): Scene {
   let W = 0, H = 0;
-  let th = { c: 0, w: 0, h: 0 }, run = { c: 0, w: 0, h: 0 }, q = { c: 0, w: 0, top: 0 };
-  let pipeIn = new Path([[0, 0], [1, 0]]), pipeOut = pipeIn, back = pipeIn;
+  let th = { c: 0, w: 0, h: 0 }, run = { c: 0, w: 0, h: 0 }, mid = { c: 0, w: 0 };
+  /** The rows of the agent's box and the queue's (their top edges), and of the queue's first slot. */
+  const AGENT = 0, QUEUE = 4, SLOT = QUEUE + 1;
+  let pipeIn: Cell[] = [], pipeOut: Cell[] = [], back: Cell[] = [];
+  let inPath = along([[0, 0], [1, 0]]), outPath = inPath, backPath = inPath;
   const thread: Comment[] = [0, 1, 2].map(() => ({ who: "other", text: "", bars: bars() }));
-  let agent = { r: 0, c: 0, R: 0 };
   let issue = 142, pr = 143, id = "3f2a", lines: number[] = [];
 
   function bars(): number[] { const a = 3 + Math.floor(Math.random() * 7); return [a, 2 + Math.floor(Math.random() * 6), Math.floor(Math.random() * 5)]; }
 
   function layout(w: number, h: number): void {
     W = w; H = h;
+    // The frames stand on rows 0 to H - 3; the line back runs along the last row, under them.
     th = { c: 0, w: Math.round(W * 0.4), h: H - 2 };
-    run = { c: 0, w: Math.round(W * 0.36), h: H - 2 };
+    run = { c: 0, w: Math.round(W * 0.34), h: H - 2 };
     run.c = W - run.w;
-    const sw = W >= 56 ? 7 : 6;
-    q = { c: th.w + Math.floor((run.c - th.w - sw) / 2), w: sw, top: Math.max(4, Math.floor((H - 2) / 2) - SLOTS + 1) };
-    const R = H >= 18 ? 2.2 : 1.6;
-    agent = { r: R + 0.1, c: th.w + (run.c - th.w) / 2, R };
-    const qb = q.top + (SLOTS - 1) * 2;
-    pipeIn = new Path([[th.w - 0.5, q.top + 0.5], [q.c - 0.5, q.top + 0.5]]);
-    pipeOut = new Path([[q.c + q.w - 0.5, qb + 0.5], [run.c + 0.5, qb + 0.5]]);
-    const rx = run.c + Math.floor(run.w / 2) + 0.5, tx = Math.floor(th.w / 2) + 0.5;
-    back = new Path([[rx, th.h - 0.5], [rx, H - 0.5], [tx, H - 0.5], [tx, th.h - 0.5]]);
+    const gap = run.c - th.w;
+    mid = { c: th.w + 2, w: gap - 4 };
+    // Into the queue at its first slot, out of it at its last, each from the frame it leaves to the
+    // cell before the one it reaches; back from under the run to under the thread.
+    pipeIn = [[th.w, SLOT], [mid.c - 1, SLOT]];
+    pipeOut = [[mid.c + mid.w, SLOT + SLOTS - 1], [run.c - 1, SLOT + SLOTS - 1]];
+    const rx = run.c + Math.floor(run.w / 2), tx = Math.floor(th.w / 2);
+    back = [[rx, th.h], [rx, H - 1], [tx, H - 1], [tx, th.h]];
+    inPath = along(pipeIn); outPath = along(pipeOut); backPath = along(back);
   }
 
   function round(): Round {
@@ -59,20 +66,14 @@ export function bridgeScene(): Scene {
     while (thread.length > 8) thread.shift();
   }
 
-  /** A raised box with a screen: its rim lit, its title on the rim's top row. */
-  function box(cv: Canvas, c0: number, w: number, h: number, title: string, l: number, k = 1): void {
-    cv.frame(0, c0, h, w, k);
-    cv.text(l, 0, c0 + 2, ` ${title} `);
-  }
-
   function draw(cv: Canvas, sec: number, p: number, still: boolean): void {
     const phase = p < 0 ? -1 : p >= AT[3] ? 3 : p >= AT[2] ? 2 : p >= AT[1] ? 1 : 0;
-    // The pipes: into the queue, out to the run, and the way back along the bottom.
-    pipeIn.draw(cv, phase === 0 || phase === 1 ? LI.entry : LI.wire, 1, phase !== 0);
-    pipeOut.draw(cv, phase === 1 && p > AT[1] + 1.0 ? LI.entry : LI.wire, 1, true);
-    back.draw(cv, phase === 3 ? LI.g2 : LI.wire, 1, phase !== 3);
+    // The lines: into the queue, out to the run, and the way back along the bottom.
+    cv.wire(phase === 0 || phase === 1 ? LI.entry : LI.wire, pipeIn, true);
+    cv.wire(phase === 1 && p > AT[1] + 1.0 ? LI.entry : LI.wire, pipeOut, true);
+    cv.wire(phase === 3 ? LI.g2 : LI.wire, back, true);
     // The thread: the comments so far, the round's typed in as they come.
-    box(cv, th.c, th.w, th.h, phase >= 0 ? `issue #${issue}` : "issue", LI.label);
+    cv.box(phase === 0 || phase === 3 ? LI.g1 : LI.wire, 0, th.c, th.h, th.w, phase >= 0 ? `issue #${issue}` : "issue", LI.label);
     const list = [...thread];
     if (phase >= 0) list.push(mention());
     if (phase === 3 && p > AT[3] + 1.0) list.push(reply());
@@ -94,25 +95,23 @@ export function bridgeScene(): Scene {
       cv.text(cm.who === "you" ? LI.label : LI.g2, r, c + 2, t);
       if (cm.who === "you") cv.text(LI.entry, r, c + 2, t.slice(0, 6));
     });
-    // The agent, over the queue: a lit sphere, cyan as it is mentioned, amber while it works.
-    cv.sphere(agent.r, agent.c, agent.R, 1, phase === 0 ? LI.entry : phase === 2 ? LI.warn : -1);
-    // The queue: its slots, small lit bars; the round's job down through them.
+    // The agent, over its queue: what it is doing, cyan as it is mentioned, amber while it works.
+    const agentL = phase === 0 ? LI.entry : phase === 2 ? LI.warn : phase === 3 ? LI.g2 : LI.wire;
+    cv.box(agentL, AGENT, mid.c, 3, mid.w, "agent", LI.label);
+    const state = ["asked", "queued", "busy", "done"][phase] ?? "idle";
+    cv.text(phase < 0 ? LI.label : agentL, AGENT + 1, mid.c + Math.floor((mid.w - state.length) / 2), state);
+    // The queue: its slots, the round's job down through them.
+    cv.box(phase === 1 ? LI.entry : LI.wire, QUEUE, mid.c, SLOTS + 2, mid.w, "queue", LI.label);
     for (let s = 0; s < SLOTS; s++) {
-      const r = q.top + s * 2;
       const job = phase === 1 && Math.min(SLOTS - 1, Math.floor((p - AT[1]) / 0.25)) === s;
-      for (let c = q.c; c < q.c + q.w; c++) {
-        const u = ((c + 0.5 - q.c) / q.w) * 2 - 1;
-        const n = norm([u * 0.9, 0.3, 1]);
-        if (job) cv.fill(r, c, n, 1, LI.entry); else cv.lit(r, c, n, 0.75);
-      }
+      for (let c = mid.c + 2; c < mid.c + mid.w - 2; c++) cv.put(job ? LI.entry : LI.far, SLOT + s, c, G(job ? "█" : "░"));
     }
-    cv.text(LI.label, q.top + SLOTS * 2, q.c + Math.floor((q.w - 5) / 2), "queue");
-    if (phase === 0 && p > 0.9) pipeIn.packet(cv, (p - 0.9) / 0.7, LI.entry);
-    if (phase === 1 && p > AT[1] + 1.0) pipeOut.packet(cv, (p - AT[1] - 1.0) / 0.4, LI.entry);
+    if (phase === 0 && p > 0.9) inPath.packet(cv, (p - 0.9) / 0.7, LI.entry);
+    if (phase === 1 && p > AT[1] + 1.0) outPath.packet(cv, (p - AT[1] - 1.0) / 0.4, LI.entry);
     // The run: idle at rest; under way, its clock and spinner, its progress, the diff line by line,
     // then the quality passes ticked.
     const busy = phase === 2;
-    box(cv, run.c, run.w, run.h, busy || phase === 3 ? `run-${id}` : "run", busy ? LI.warn : LI.label, busy ? 1.15 : 1);
+    cv.box(busy ? LI.warn : phase === 3 ? LI.g1 : LI.wire, 0, run.c, run.h, run.w, busy || phase === 3 ? `run-${id}` : "run", busy ? LI.warn : LI.label);
     const c = run.c + 2, iw = run.w - 4;
     if (busy) {
       const k = (p - AT[2]) / (AT[3] - AT[2]);
@@ -138,7 +137,7 @@ export function bridgeScene(): Scene {
       if (phase >= 2) cv.put(ok ? LI.hot : LI.far, r, c + 7, G(ok ? "✓" : "·"));
     });
     // The answer: a pull request back along the bottom, into the thread.
-    if (phase === 3 && p < AT[3] + 1.0) back.packet(cv, (p - AT[3]) / 1.0, LI.hot);
+    if (phase === 3 && p < AT[3] + 1.0) backPath.packet(cv, (p - AT[3]) / 1.0, LI.hot);
   }
 
   return { words: ["mention", "queue", "run", "reply"], at: AT, end: END, still: 7.9, layout, round, draw, done };

@@ -158,6 +158,31 @@ export class Canvas {
     }
   }
 
+  /** A plain frame, `h` rows by `w` columns from (r0, c0), in layer `l`, drawn as the page's own
+   * frames are (─ │ ┌ ┐ └ ┘); its title, if any, on the top edge two cells in, in layer `tl`. */
+  box(l: number, r0: number, c0: number, h: number, w: number, title = "", tl = l): void {
+    const r1 = r0 + h - 1, c1 = c0 + w - 1;
+    for (let c = c0 + 1; c < c1; c++) { this.put(l, r0, c, HORIZ); this.put(l, r1, c, HORIZ); }
+    for (let r = r0 + 1; r < r1; r++) { this.put(l, r, c0, VERT); this.put(l, r, c1, VERT); }
+    this.put(l, r0, c0, G("┌")); this.put(l, r0, c1, G("┐")); this.put(l, r1, c0, G("└")); this.put(l, r1, c1, G("┘"));
+    if (title) this.text(tl, r0, c0 + 2, ` ${title} `);
+  }
+
+  /** An orthogonal line through the cells `pts` ([column, row] each, every leg straight), in layer
+   * `l`: ─ and │ along its legs, the turn at each corner, an arrowhead (▶ ◀ ▼ ▲) at its end when
+   * `arrow`, as the page's drawings end theirs. */
+  wire(l: number, pts: [number, number][], arrow = false): void {
+    for (let i = 1; i < pts.length; i++) {
+      const [c0, r0] = pts[i - 1], [c1, r1] = pts[i];
+      const dc = Math.sign(c1 - c0), dr = Math.sign(r1 - r0);
+      // A leg after the first starts on the turn the one before it drew.
+      for (let c = c0 + (i > 1 ? dc : 0), r = r0 + (i > 1 ? dr : 0); c !== c1 || r !== r1; c += dc, r += dr) this.put(l, r, c, dr ? VERT : HORIZ);
+      if (i < pts.length - 1) this.put(l, r1, c1, corner(c0, r0, c1, r1, pts[i + 1][0], pts[i + 1][1]));
+    }
+    const [ce, re] = pts[pts.length - 1], [cp, rp] = pts[pts.length - 2];
+    this.put(l, re, ce, arrow ? G(re > rp ? "▼" : re < rp ? "▲" : ce > cp ? "▶" : "◀") : re !== rp ? VERT : HORIZ);
+  }
+
   /** A line between two points (in columns and rows, cell centres at .5), a cell at a time along its
    * longer axis, with the glyph of its run through that cell: ─ along a row, │ down a column, ╱ or ╲
    * where it changes both; `s` is how far along it the cell is (0 to 1). Neither end is drawn. */

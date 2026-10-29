@@ -28,11 +28,12 @@ answers 404 there. The Gateway routes `/work/` here.
   their traffic: the routes a dot runs, generated at build time into `work-traffic.css`.
 - `src/ascii/`: the site's hidden ASCII mode, an identical copy of hubertjablon.ski's `src/ascii/`.
 - `src/tui/`: the pages in ASCII mode, the TUI on one character grid the landing page has: `pages.css`
-  for bridge and Flota, `vllm.css` for the mock-up (whose boxes `src/vllm/demo/boxes.ts` frames as the
-  app makes them), each importing the shared `src/ascii/tui.css` and linked after `styles.css`.
-- `src/hero/`: each page's hero in ASCII mode, its system drawn in characters and moving as the landing
-  page's cluster does (`base.ts` the shared cells, light, loop and caption; `vllm.ts` the four GPUs,
-  `bridge.ts` the mention to the pull request, `flota.ts` the fleet; `hero.css` where it stands).
+  for bridge and Flota, `vllm.css` for the vLLM page, where the mock-up sits in a window on the grid
+  (framed by `src/vllm/demo/boxes.ts`) and inside it is as it is with the mode off; each importing the
+  shared `src/ascii/tui.css` and linked after `styles.css`.
+- `src/hero/`: bridge's and Flota's hero in ASCII mode, the system drawn in characters and moving as the
+  landing page's cluster does (`base.ts` the shared cells, light, loop and caption; `bridge.ts` the
+  mention to the pull request, `flota.ts` the fleet; `hero.css` where it stands).
 - `src/node-panel/`: a diagram box's details under the drawing in the normal look, an identical copy of
   hubertjablon.ski's `src/node-panel/` (`test/unit/node-panel.test.ts` pins the copies' fingerprint).
 - `src/console-hello/`: the DevTools console's greeting, with the commit from `/work/build.json`, an

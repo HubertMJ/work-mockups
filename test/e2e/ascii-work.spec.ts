@@ -5,7 +5,7 @@ import { audit, scrollThrough, watch } from "./ascii-audit";
 // grid, as the landing page has it. Layout: at phone and desktop widths nothing overflows sideways,
 // the cell is 8 px, the measure and the figures are centred on one axis on whole cells, every box is a
 // whole number of cells and its frame of box-drawing characters is exactly its box, and no text leaves
-// its box; on the vLLM page the mock-up sits in such a box, a window on the page's column, and inside
+// its box; on the vLLM page the mock-up sits in such a box, a window as wide as the grid's figure (a whole screen's tool), and inside
 // it the app is as it is with the mode off, tab by tab and dialog by dialog. Motion:
 // packets ride the drawings and boxes flash, nothing moves off screen or in a hidden tab, reduced
 // motion gives a still route, scrolling on a slow phone and on a desktop runs no long task, and the
@@ -173,7 +173,7 @@ test("bridge and Flota on a desktop: the header, the hero, the words and the fig
   await checkDescribed(page, DESKTOPS);
 });
 
-/** The vLLM page in the mode at one size: the window on the page's column and on whole cells, its
+/** The vLLM page in the mode at one size: the window as wide as the grid's figure and on whole cells, its
  * frame its box, the app inside it framed nowhere and on screen in every tab; About a box of the
  * grid at the column's right edge; the app's dialogs its own, over the page as with the mode off. */
 async function checkWindow(page: Page, w: number, h: number) {
@@ -185,10 +185,10 @@ async function checkWindow(page: Page, w: number, h: number) {
   const g = await page.evaluate(() => {
     const cs = getComputedStyle(document.body), win = document.querySelector<HTMLElement>(".vd-main")!.getBoundingClientRect();
     const home = document.querySelector(".vd-sitebar__home")!.getBoundingClientRect(), about = document.querySelector(".vd-sitebar__about")!.getBoundingClientRect();
-    const left = Number(getComputedStyle(document.documentElement).getPropertyValue("--left")), cols = parseInt(cs.getPropertyValue("--win"));
+    const left = parseInt(cs.getPropertyValue("--wl")), cols = parseInt(cs.getPropertyValue("--win"));
     return { col: [left * 8, (left + cols) * 8], win: [win.left, win.right, win.top, win.bottom], bar: [home.left, about.right], hero: document.querySelectorAll(".ascii-hero").length };
   });
-  expect(g.win.slice(0, 2), at("the window: the column's edges")).toEqual(g.col);
+  expect(g.win.slice(0, 2), at("the window: the figure's edges")).toEqual(g.col);
   expect(g.bar, at("the bar's words: the column's edges")).toEqual(g.col);
   expect(g.win[2] % 16, at("the window's top on a row")).toBe(0);
   expect(g.win[3], at("the window on screen")).toBeLessThanOrEqual(h);

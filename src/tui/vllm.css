@@ -56,12 +56,14 @@ html.ascii #vd-about code { padding: 0; background: none; }
 html.ascii #vd-about .vd-faint { color: var(--vd-faint); }
 
 /* ---------- the page: the slim bar, then the window ---------- */
-/* The page's column (the grid's: --col where the module has it, else the measure) and where it
- * starts: the bar's words, the window and the drawer share its two edges. */
-html.ascii body.vd-page { --win: var(--col, var(--cols)); background: transparent; }
+/* The page's window and where it starts (the figure's on the grid, below): the bar's words, the
+ * window and the drawer share its two edges. */
+/* The app is a whole screen's tool, so its window is the grid's widest, the figure's (up to 180
+ * columns, the viewport less two cells of gutter each side), not the 120 of the pages' words. */
+html.ascii body.vd-page { --win: var(--fig, var(--col)); --wl: var(--fig-left, var(--left)); background: transparent; }
 /* One row (three on a phone), its words in the column, a dashed rule under it in a row of its own. */
 html.ascii .vd-sitebar { gap: 0 calc(2 * var(--cw)); align-items: baseline; min-height: 0; border: 0; font: inherit;
-  padding: var(--row) calc(100% - (var(--left) + var(--win)) * var(--cw)) var(--row) calc(var(--left) * var(--cw));
+  padding: var(--row) calc(100% - (var(--wl) + var(--win)) * var(--cw)) var(--row) calc(var(--wl) * var(--cw));
   background: repeating-linear-gradient(90deg, var(--frame) 0 5px, transparent 5px 8px) left 0 bottom calc(var(--row) / 2) / 100% 1px no-repeat var(--bg); }
 html.ascii .vd-sitebar__home { font-weight: 700; color: var(--text); }
 html.ascii .vd-sitebar__home:hover { background: none; color: var(--accent); }
@@ -74,7 +76,7 @@ html.ascii .vd-sitebar__about:hover, html.ascii .vd-sitebar__about:focus-visible
 /* The window: the column wide, the screen's rows less one above and one below tall, so its frame
  * lies on whole cells; the app inside it is the normal one (above). */
 html.ascii .vd-main { align-self: start; width: calc(var(--win) * var(--cw)); height: calc(100% - 2 * var(--row)); height: round(down, 100% - 2 * var(--row), var(--row));
-  margin: var(--row) 0 0 calc(var(--left) * var(--cw)); }
+  margin: var(--row) 0 0 calc(var(--wl) * var(--cw)); }
 /* On a phone the app has one cell less of gutter each side inside the frame. */
 @media (max-width: 560px) { html.ascii .vd-main.tui-box { padding-inline: var(--cw); } }
 
@@ -82,7 +84,7 @@ html.ascii .vd-main { align-self: start; width: calc(var(--win) * var(--cw)); he
 /* A box like the rest: framed, its title on the frame, its width in cells, its right edge the
  * column's, its top on a row; its body scrolls inside the frame. */
 html.ascii #vd-about { --dw: min(var(--win), 72); width: calc(var(--dw) * var(--cw)); max-width: none; height: calc(100vh - 2 * var(--row)); height: round(down, 100dvh - 2 * var(--row), var(--row));
-  max-height: none; margin: 0; inset: var(--row) auto auto calc((var(--left) + var(--win) - var(--dw)) * var(--cw));
+  max-height: none; margin: 0; inset: var(--row) auto auto calc((var(--wl) + var(--win) - var(--dw)) * var(--cw));
   padding: var(--row) calc(2 * var(--cw)); border: 0; background: var(--bg); color: var(--text); font: inherit; overflow: hidden; }
 html.ascii #vd-about.tui-box { position: fixed; }
 html.ascii #vd-about[open] { display: flex; flex-direction: column; }

@@ -64,7 +64,7 @@ html.ascii .vdemo--full.ascii-hero-host--app:not(.ascii-hero-side) .ascii-hero {
   html.js:not(.ascii) .hero-scene {
     --cw: 8px; --row: 16px;
     --sc-far: #2a3530; --sc-wire: #55665c; --sc-g0: #2b4b3c; --sc-g1: #3e936e; --sc-g2: var(--accent); --sc-g3: #aef0cf; --sc-g4: #eefcf4; --sc-hot: #aef0cf;
-    display: block; box-sizing: content-box; width: calc(48 * var(--cw)); min-height: calc(19 * var(--row) + 29px);
+    display: block; box-sizing: content-box; width: calc(48 * var(--cw)); min-height: calc(16 * var(--row) + 25px);
     margin: 1.75rem 0 0; padding: 20px 20px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow);
     font: 400 13.2879px/16px "LabMono", ui-monospace, monospace; letter-spacing: 0; color: var(--text-muted);
     font-variant-ligatures: none; font-kerning: none; font-feature-settings: "liga" 0, "kern" 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
@@ -102,13 +102,13 @@ html.ascii .vdemo--full.ascii-hero-host--app:not(.ascii-hero-side) .ascii-hero {
 .hero-scene .ascii-hero__lab { color: var(--role-lab, #c08af2); }
 .hero-scene .ascii-hero__bad { color: var(--attack); }
 .hero-scene .ascii-hero__hot { color: var(--sc-hot); font-weight: 700; }
-/* The caption a row of its own under a rule, as a card's footer: the phases, the pause control at the
- * row's end; the log's lines under it. */
+/* The caption a row of its own under a rule, the card's last, as a card's footer: the phases, the pause
+ * control at the row's end. The log's lines are not in the card: empty between rounds, they left a band
+ * of nothing under the caption, and growing the card as they are typed would move the page. */
 .hero-scene .ascii-hero__cap { display: flex; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--border); color: var(--text-faint); white-space: pre; overflow: hidden; }
 .hero-scene .ascii-hero__cap .on { font-weight: 700; color: var(--accent); }
 .hero-scene .ascii-hero__pause { margin: 0 0 0 auto; padding: 0; border: 0; background: none; font: inherit; color: var(--text-faint); cursor: pointer; }
 .hero-scene .ascii-hero__pause::before { content: "["; } .hero-scene .ascii-hero__pause::after { content: "]"; }
 .hero-scene .ascii-hero__pause:hover, .hero-scene .ascii-hero__pause:focus-visible { color: var(--accent-ink); background: var(--accent); border-radius: var(--radius-sm); outline: none; }
 .hero-scene .ascii-hero__pause[hidden] { display: none; }
-.hero-scene .ascii-hero__log { margin: 4px 0 0; padding: 0; height: calc(3 * var(--row)); border: 0; background: none; font: inherit; line-height: var(--row); color: var(--text-muted); white-space: pre; overflow: hidden; }
-.hero-scene .ascii-hero__log--dim { color: var(--text-faint); }
+.hero-scene .ascii-hero__log { display: none; }

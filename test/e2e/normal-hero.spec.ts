@@ -67,7 +67,7 @@ for (const pg of PAGES) {
       const l = await page.evaluate(() => {
         const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
         return { card: r(".hero-scene").toJSON(), lead: r(".work-hero .hero__lead").toJSON(), h1: r("#page-title").toJSON(), eyebrow: r(".work-hero .eyebrow").toJSON(), wrapRight: r(".work-hero > .wrap").right - parseFloat(getComputedStyle(document.querySelector(".work-hero > .wrap")!).paddingRight),
-          scene: r(".hero-scene .ascii-hero__scene").toJSON(), font: getComputedStyle(document.querySelector(".hero-scene .ascii-hero__l")!).fontFamily };
+          scene: r(".hero-scene .ascii-hero__scene").toJSON(), cap: r(".hero-scene .ascii-hero__cap").toJSON(), inner: (() => { const c = document.querySelector(".hero-scene")!, cs = getComputedStyle(c); return c.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth); })(), font: getComputedStyle(document.querySelector(".hero-scene .ascii-hero__l")!).fontFamily };
       });
       expect(l.card.left, "clear of the lead").toBeGreaterThan(l.lead.right + 24);
       expect(l.card.left, "clear of the title").toBeGreaterThan(l.h1.right);
@@ -76,6 +76,7 @@ for (const pg of PAGES) {
       expect(l.lead.width, "the lead keeps a comfortable measure").toBeGreaterThanOrEqual(520);
       expect(l.scene.width % 8, "whole cells across").toBe(0);
       expect(l.scene.height % 16, "whole rows down").toBe(0);
+      expect(Math.abs(l.cap.bottom - l.inner), "the caption the card's last row, the card hugging it").toBeLessThanOrEqual(1);
       expect(l.font).toContain("LabMono");
       await expect.poll(() => page.evaluate(() => [...document.fonts].some((f) => f.family.replace(/"/g, "") === "LabMono" && f.status === "loaded")), { message: "the grid's font in" }).toBe(true);
       expect(errors, "no console error").toEqual([]);
@@ -121,7 +122,7 @@ for (const pg of PAGES) {
           const lum = (c: number[]): number => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
           const bg = rgb(getComputedStyle(document.querySelector(".hero-scene")!).backgroundColor);
           const ratio = (sel: string): number => { const a = lum(rgb(getComputedStyle(document.querySelector(sel)!).color)), b = lum(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
-          return { theme: document.documentElement.dataset.theme, r: Object.fromEntries([".ascii-hero__cap", ".ascii-hero__log", ".ascii-hero__label", ".ascii-hero__g2", ".ascii-hero__g3", ".ascii-hero__g4", ".ascii-hero__entry", ".ascii-hero__warn", ".ascii-hero__lab", ".ascii-hero__bad", ".ascii-hero__hot"].map((s) => [s, Math.round(ratio(`.hero-scene ${s}`) * 100) / 100])) };
+          return { theme: document.documentElement.dataset.theme, r: Object.fromEntries([".ascii-hero__cap", ".ascii-hero__label", ".ascii-hero__g2", ".ascii-hero__g3", ".ascii-hero__g4", ".ascii-hero__entry", ".ascii-hero__warn", ".ascii-hero__lab", ".ascii-hero__bad", ".ascii-hero__hot"].map((s) => [s, Math.round(ratio(`.hero-scene ${s}`) * 100) / 100])) };
         });
         expect(out.theme).toBe(theme);
         for (const [sel, r] of Object.entries(out.r)) expect(r, `${sel}: ${r}:1`).toBeGreaterThanOrEqual(3);
@@ -162,7 +163,7 @@ for (const pg of PAGES) {
       expect(y, "the page did not scroll by itself").toBe(0);
     });
 
-    test("a click plays a round: the words light in order and the log is typed; the page stays where it is", async ({ page }) => {
+    test("a click plays a round: the words light in order; the page stays where it is", async ({ page }) => {
       desktopOnly();
       await page.setViewportSize({ width: 1920, height: 1080 });
       const errors = await openShown(page, pg.path);
@@ -177,7 +178,6 @@ for (const pg of PAGES) {
         await page.waitForTimeout(80);
       }
       expect(seen).toEqual([...pg.words]);
-      await expect.poll(async () => ((await page.locator(".hero-scene .ascii-hero__log").textContent()) ?? "").split("\n").filter((x) => x.trim()).length, { timeout: 4000 }).toBe(3);
       expect(await page.evaluate(() => scrollY)).toBe(0);
       expect(errors).toEqual([]);
     });
@@ -194,7 +194,6 @@ for (const pg of PAGES) {
       expect((await scene.screenshot()).toString("base64"), "the same frame two seconds later").toBe(a);
       expect(await frames(page), "no frame drawn since").toBe(n);
       await expect(page.locator(".hero-scene .ascii-hero__cap .on")).toHaveText(pg.words[3]);
-      expect(((await page.locator(".hero-scene .ascii-hero__log").textContent()) ?? "").split("\n").filter((x) => x.trim()).length, "its log typed").toBe(3);
       await expect(page.locator(".hero-scene .ascii-hero__pause")).toBeHidden();
     });
 

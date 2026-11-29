@@ -11,10 +11,11 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="/work/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/work/assets/{{styles.css}}">
+<link rel="stylesheet" href="/work/assets/{{pages.css}}">
 <script src="/work/assets/{{theme.js}}"></script>
 <script type="module" src="/work/assets/{{work.js}}"></script>
 </head>
-<body data-banner="Flota">
+<body>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
@@ -38,12 +39,12 @@
 </header>
 
 <main id="main" tabindex="-1" class="landing work-page">
-  <section class="hero landing-hero work-hero" id="top" aria-labelledby="page-title">
+  <section class="hero landing-hero work-hero" id="top" aria-labelledby="page-title" data-hero="flota">
     <div class="wrap">
       <p class="eyebrow">Tool</p>
       <h1 id="page-title">Flota: a fleet of AI coding sessions for one project</h1>
       <p class="hero__lead">A project manager session hands out work; section sessions do it, each in its own terminal, addressed by name. A guard with no model watches the account's usage limits, and the manager is technically unable to do the work itself. Managers of different fleets, even under different Linux users, write to each other, and one supervisor session gathers every fleet's questions for the owner.</p>
-      <p class="work-note">Built and used on a real project, then rewritten from scratch as a general tool. The source goes public once it has been tested on more projects; until then this page describes it, with made-up fleets.</p>
+      <p class="work-note" data-title="note">Built and used on a real project, then rewritten from scratch as a general tool. The source goes public once it has been tested on more projects; until then this page describes it, with made-up fleets.</p>
     </div>
   </section>
 
@@ -53,7 +54,7 @@
         <p class="eyebrow">At a glance</p>
         <h2 id="status-title">One screen for the whole fleet</h2>
       </header>
-      <pre class="term" aria-label="Example output of flota status">$ flota status
+      <pre class="term" data-title="flota status" aria-label="Example output of flota status">$ flota status
 == shop  prefix SHOP  workdir ~/src/shop  mode bypassPermissions  max sections 4
 limit: OK 5h=12% (start&lt;60 pause&gt;=70)  7d=41% (start&lt;75 pause&gt;=80)
 KEY       SESSION        TMUX   STATE
@@ -64,7 +65,7 @@ web       SHOP-Web       alive  STATUS: IN PROGRESS Z-005: checkout form
 data      SHOP-Data      -      STATUS: IDLE
 guard     shop-guard     alive  12:04Z code=0 OK
 open orders: 3</pre>
-      <figure class="wd-figure">
+      <figure class="wd-figure" data-title="one fleet">
         {{diagram.flota.wide}}
         {{diagram.flota.narrow}}
         {{diagram.flota.panel}}
@@ -79,7 +80,7 @@ open orders: 3</pre>
         <p class="eyebrow">Across fleets</p>
         <h2 id="fleets-title">Managers that talk, one place for questions</h2>
       </header>
-      <pre class="term" aria-label="Example of the channel between two fleets' managers">$ flota channel who
+      <pre class="term" data-title="the channel" aria-label="Example of the channel between two fleets' managers">$ flota channel who
 ADDRESS    USER   TMUX       FLEET
 ALPHA-PM   alpha  alpha-pm   shop: web and api
 BETA-PM    beta   beta-pm    data: imports and reports
@@ -91,7 +92,7 @@ CHANNEL: ALPHA-PM (shop: web and api, Linux user alpha) wants to reach you, unre
 $ flota channel receive
 === from ALPHA-PM (shop: web and api, Linux user alpha) | sender verified | 14:15
 │ CAN TAKE: 2 queued orders until Friday, api and web sections free.</pre>
-      <figure class="wd-figure">
+      <figure class="wd-figure" data-title="many fleets">
         {{diagram.fleets.wide}}
         {{diagram.fleets.narrow}}
         {{diagram.fleets.panel}}

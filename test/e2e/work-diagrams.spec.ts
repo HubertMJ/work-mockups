@@ -101,10 +101,11 @@ for (const p of PAGES) {
   });
 
   test(`the ${p.id} drawing is redrawn in ASCII mode, with a box's words popping up beside it`, async ({ page }) => {
+    test.skip(p.id === "vllm", "the vLLM mock-up has no ASCII mode");
     await page.goto(`${p.path}?ascii=1`);
     await expect(page.locator("html")).toHaveClass(/ascii/);
     if (p.open) await openAbout(page);
-    const dg = page.locator(`svg.wd-map[data-diagram="${p.id}"] + pre.ascii-dg:not([hidden])`);
+    const dg = page.locator(`svg.wd-map[data-diagram="${p.id}"] + .ascii-dg-wrap > pre.ascii-dg:not([hidden])`);
     await expect(dg).toHaveCount(1);
     await expect(dg).toContainText(p.first);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

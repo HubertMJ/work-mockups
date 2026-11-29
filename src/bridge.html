@@ -11,10 +11,11 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="/work/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/work/assets/{{styles.css}}">
+<link rel="stylesheet" href="/work/assets/{{pages.css}}">
 <script src="/work/assets/{{theme.js}}"></script>
 <script type="module" src="/work/assets/{{work.js}}"></script>
 </head>
-<body data-banner="Forge bridge">
+<body>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
@@ -38,12 +39,12 @@
 </header>
 
 <main id="main" tabindex="-1" class="landing work-page">
-  <section class="hero landing-hero work-hero" id="top" aria-labelledby="page-title">
+  <section class="hero landing-hero work-hero" id="top" aria-labelledby="page-title" data-hero="bridge">
     <div class="wrap">
       <p class="eyebrow">How it works</p>
       <h1 id="page-title">A git forge that hands work to an AI agent</h1>
       <p class="hero__lead">People on a self-hosted git forge ask for work where they already are. They mention the agent in an issue or a pull request and the answer comes back in the same thread, as a comment or a pull request. It runs unattended on one host and spreads the work over several subscription accounts.</p>
-      <p class="work-note">Built and in daily use. The code isn't public: this is a description written for this site.</p>
+      <p class="work-note" data-title="note">Built and in daily use. The code isn't public: this is a description written for this site.</p>
     </div>
   </section>
 
@@ -53,21 +54,21 @@
         <p class="eyebrow">The pipeline</p>
         <h2 id="pipeline-title">From a mention to a pull request</h2>
       </header>
-      <figure class="wd-figure">
+      <figure class="wd-figure" data-title="the pipeline">
         {{diagram.bridge.wide}}
         {{diagram.bridge.narrow}}
         {{diagram.bridge.panel}}
         <figcaption class="small">Blue: on the forge and on the way in. Green: the work itself. Orange: the usage gate. Violet: what keeps a run resumable and visible. Each step in more detail:</figcaption>
       </figure>
       <ol class="pipeline" role="list">
-        <li><strong>Mention</strong><span><code>@claude</code> in an issue or PR, or a new issue in an opted-in repository.</span></li>
-        <li><strong>Webhook</strong><span>Signature verified, deliveries de-duplicated, the bot's own comments ignored.</span></li>
-        <li><strong>Who may ask</strong><span>An allowlist, the repo's collaborators (checked live) or anyone. A failed check refuses.</span></li>
-        <li><strong>Mode</strong><span>Review, architect, security, triage, implement… from a verb, or from a classifier that says what it assumed.</span></li>
-        <li><strong>Queue</strong><span>Workers behind a STOP switch; work held back by limits waits with a not-before time instead of being dropped.</span></li>
-        <li><strong>Isolated run</strong><span>A fresh checkout, the agent headless with a tool allowlist, a turn cap, a timeout and a budget; secrets stripped.</span></li>
-        <li><strong>Quality passes</strong><span>The author, then reviewers with fresh context, then repair rounds while the defect count still falls.</span></li>
-        <li><strong>Answer</strong><span>A comment and/or a PR on a <code>claude/*</code> branch, never straight to the default branch.</span></li>
+        <li data-title="01"><strong>Mention</strong><span><code>@claude</code> in an issue or PR, or a new issue in an opted-in repository.</span></li>
+        <li data-title="02"><strong>Webhook</strong><span>Signature verified, deliveries de-duplicated, the bot's own comments ignored.</span></li>
+        <li data-title="03"><strong>Who may ask</strong><span>An allowlist, the repo's collaborators (checked live) or anyone. A failed check refuses.</span></li>
+        <li data-title="04"><strong>Mode</strong><span>Review, architect, security, triage, implement… from a verb, or from a classifier that says what it assumed.</span></li>
+        <li data-title="05"><strong>Queue</strong><span>Workers behind a STOP switch; work held back by limits waits with a not-before time instead of being dropped.</span></li>
+        <li data-title="06"><strong>Isolated run</strong><span>A fresh checkout, the agent headless with a tool allowlist, a turn cap, a timeout and a budget; secrets stripped.</span></li>
+        <li data-title="07"><strong>Quality passes</strong><span>The author, then reviewers with fresh context, then repair rounds while the defect count still falls.</span></li>
+        <li data-title="08"><strong>Answer</strong><span>A comment and/or a PR on a <code>claude/*</code> branch, never straight to the default branch.</span></li>
       </ol>
     </div>
   </section>

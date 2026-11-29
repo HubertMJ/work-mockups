@@ -28,6 +28,14 @@ answers 404 there. The Gateway routes `/work/` here.
   language as the landing page's "The way in" (`src/diagram/markup.ts` holds the shared helpers), and
   their traffic: the routes a dot runs, generated at build time into `work-traffic.css`.
 - `src/ascii/`: the site's hidden ASCII mode, an identical copy of hubertjablon.ski's `src/ascii/`.
+- `src/tui/`: the pages in ASCII mode, the TUI on one character grid the landing page has: `pages.css`
+  for bridge, Flota and the labs page, importing the shared `src/ascii/tui.css` and linked after
+  `styles.css`. The vLLM mock-up has no ASCII mode: its app keeps the normal look (`src/theme.ts`
+  leaves the mode off there before first paint).
+- `src/hero/`: bridge's, Flota's and the labs page's hero in ASCII mode, the system drawn in characters and moving as the
+  landing page's cluster does (`base.ts` the shared cells, light, loop and caption; `bridge.ts` the
+  mention to the pull request, `flota.ts` the fleet, `labs.ts` a port through both NATs; `hero.css`
+  where it stands).
 - `src/node-panel/`: a diagram box's details under the drawing in the normal look, an identical copy of
   hubertjablon.ski's `src/node-panel/` (`test/unit/node-panel.test.ts` pins the copies' fingerprint).
 - `src/console-hello/`: the DevTools console's greeting, with the commit from `/work/build.json`, an

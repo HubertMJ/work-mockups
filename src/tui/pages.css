@@ -1,0 +1,97 @@
+/* The /work/ description pages (bridge, Flota, labs) in ASCII mode (html.ascii): the grid itself and
+ * everything every page shares is src/ascii/tui.css, imported first; here only what these pages have:
+ * the note under the title, the terminals, the figures with their drawings, the pipeline's steps and
+ * the lists. Every width in cells, every height and gap in rows. Linked after styles.css, so a rule
+ * here outranks one there of the same specificity; nothing here applies when the mode is off. */
+
+@import "../ascii/tui.css";
+@import "../hero/hero.css";
+
+/* Everything of these pages' own the same size, on the line. */
+html.ascii :is(code, .work-note, .term, .work-list li, .pipeline li, .pipeline span, .section__more) { font-size: var(--cell); line-height: var(--row); letter-spacing: 0; }
+html.ascii code { padding: 0; background: none; color: var(--text); overflow-wrap: anywhere; }
+
+/* ---------- the title and the note ---------- */
+/* The title is a sentence here, not a name: two cells tall at every width, so it reads in three
+ * lines at most. */
+html.ascii .work-hero h1 { max-width: none; font-size: calc(var(--cell) * 2); line-height: calc(2 * var(--row)); }
+html.ascii .hero__lead { max-width: calc(80 * var(--cw)); color: var(--text); }
+html.ascii .work-hero .hero__lead { margin: 0; }
+html.ascii .work-note { width: calc(72 * var(--cw)); max-width: 100%; margin: var(--row) 0 0; color: var(--text-muted); }
+
+/* ---------- the eyebrows, numbered as the page numbers its sections ---------- */
+/* styles.css numbers them with a rule more specific than the mode's ┌─[ ; the bracket goes before the number. */
+html.ascii #main .section:not([data-group]) > .wrap > .section__head > .eyebrow::before { content: "┌─[ " counter(section, decimal-leading-zero) " · "; color: var(--text-faint); }
+
+/* ---------- the terminals ---------- */
+/* The column's whole width, its edges; a long line wraps as a terminal wraps it. */
+html.ascii .term { width: calc(var(--col) * var(--cw)); max-width: none; margin: 0;
+  overflow: visible; white-space: break-spaces; overflow-wrap: anywhere; color: var(--text); font-family: var(--font-mono); }
+html.ascii .term + .wd-figure { margin-top: calc(2 * var(--row)); }
+
+/* ---------- the figures ---------- */
+/* The figure takes the column's whole width, past the measure, so it shares the column's edges with
+ * the header and the hero. */
+html.ascii .wd-figure { width: calc(var(--col) * var(--cw)); max-width: none; margin: var(--row) 0 0; }
+html.ascii .wd-figure figcaption { margin-top: var(--row); max-width: calc(92 * var(--cw)); }
+/* Every drawn character one cell, whatever the module fitted: a drawing may come out a column wider
+ * than it asked for (svg.ts rescales without its two columns of margin), and then shrinking its font
+ * to fit would take its characters off the cells its packets ride. That column is blank and goes into
+ * the figure's padding instead. */
+html.ascii :is(.ascii-dg, .ascii-dg-fx) { font-size: var(--cell); max-width: none; }
+/* The figure is the drawing's ground: no darker block of its own inside it. */
+html.ascii .wd-figure .ascii-dg { background: none; }
+html.ascii .ascii-dg-wrap { max-width: none; }
+/* The wide drawings need their 144 columns; narrower than that (a phone, in landscape too) the tall
+ * one shows. */
+html.ascii .wd-map--wide { display: none; }
+html.ascii .wd-map--narrow { display: block; max-width: none; }
+@media (min-width: 1200px) { html.ascii .wd-map--wide { display: block; } html.ascii .wd-map--narrow:not(.wd-map--only) { display: none; } }
+
+/* ---------- the pipeline ---------- */
+/* Each step a box, its number on the frame's top edge: one across on a phone, two or three where
+ * the measure holds 30 columns each; every column but the last rounded down to a cell, the last the
+ * rest, so every box starts and ends on a cell. */
+html.ascii .pipeline { display: grid; gap: var(--row) calc(2 * var(--cw)); margin: calc(2 * var(--row)) 0 0; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 528px) { html.ascii .pipeline { grid-template-columns: round(down, (100% - 2 * var(--cw)) / 2, var(--cw)) minmax(0, 1fr); } }
+@media (min-width: 784px) { html.ascii .pipeline { grid-template-columns: repeat(2, round(down, (100% - 4 * var(--cw)) / 3, var(--cw))) minmax(0, 1fr); } }
+html.ascii .pipeline li { display: flex; flex-direction: column; gap: 0; border: 0; }
+html.ascii .pipeline li::before { content: none; }
+html.ascii .pipeline strong { color: var(--accent); }
+html.ascii .pipeline span { color: var(--text-muted); }
+
+/* ---------- the lists ---------- */
+/* A part on a line of its own, its marker hung in the gutter, a row between parts. */
+html.ascii .work-list { display: grid; gap: var(--row); max-width: calc(88 * var(--cw)); margin: 0; padding: 0 0 0 calc(2 * var(--cw)); color: var(--text-muted); }
+html.ascii .work-list li { margin: 0; padding: 0; text-indent: calc(-2 * var(--cw)); }
+html.ascii .work-list li::before { content: "▸ "; color: var(--text-faint); }
+html.ascii .work-list strong { color: var(--accent); }
+html.ascii .prose p { max-width: calc(80 * var(--cw)); color: var(--text); margin: 0; }
+html.ascii .section__more { margin: calc(2 * var(--row)) 0 0; }
+html.ascii .section__more a::before { content: "← "; }
+
+/* ---------- the labs page (src/labs.html): the port, the machines' slots, the numbering ---------- */
+/* The port set large on whole cells: three cells a character, three rows tall; the lab's digits in
+ * the routers' orange and the machine's in green, as in the drawing and the hero, with no box of
+ * their own. */
+html.ascii .lp-anatomy { gap: 0; margin: calc(2 * var(--row)) 0 0; font: 700 calc(var(--cell) * 3) / calc(3 * var(--row)) var(--font-mono); letter-spacing: 0; }
+html.ascii .lp-host { font-size: var(--cell); line-height: calc(3 * var(--row)); color: var(--text-faint); }
+html.ascii :is(.lp-env, .lp-vm) { padding: 0; border: 0; border-radius: 0; background: none; }
+html.ascii .lp-legend { gap: 0 calc(4 * var(--cw)); margin: var(--row) 0 0; font-size: var(--cell); line-height: var(--row); }
+html.ascii .lp-legend span::before { content: "■ "; width: auto; height: auto; margin: 0; border-radius: 0; background: none; }
+html.ascii .lp-legend__env::before { color: var(--attack); }
+html.ascii .lp-legend__vm::before { color: var(--accent); }
+/* The machines' slots as a list on the grid: the number in green, the machine after it. */
+html.ascii .lp-roles { display: grid; gap: 0 calc(4 * var(--cw)); margin: calc(2 * var(--row)) 0 0; padding: 0; grid-template-columns: repeat(auto-fill, calc(24 * var(--cw))); }
+html.ascii .lp-roles li { display: block; padding: 0; border: 0; border-radius: 0; background: none; font-size: var(--cell); line-height: var(--row); }
+html.ascii .lp-roles b { font: 700 var(--cell) / var(--row) var(--font-mono); color: var(--accent); }
+html.ascii .lp-roles b::after { content: " "; }
+html.ascii .lp-roles span { display: inline; font-size: var(--cell); color: var(--text-muted); }
+/* The numbering as a table on cells: no borders of its own, a row a line, a rule under the head. */
+html.ascii .lp-table-wrap { margin: var(--row) 0; border: 0; border-radius: 0; overflow-x: auto; }
+html.ascii .lp-table { font-size: var(--cell); line-height: var(--row); }
+html.ascii .lp-table :is(th, td) { padding: 0 calc(2 * var(--cw)) 0 0; border: 0; font-size: var(--cell); line-height: var(--row); }
+html.ascii .lp-table thead th { background: none; color: var(--text-faint); border-bottom: 0; }
+html.ascii .lp-table code { white-space: nowrap; }
+html.ascii .lp-anatomy :is(.lp-env, .lp-vm) { font-size: inherit; line-height: inherit; }
+html.ascii .lp-legend span::before { content: "■\00a0"; }

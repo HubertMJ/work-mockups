@@ -1,10 +1,17 @@
 // Loaded as a classic, render-blocking script in <head> so a stored theme choice applies before
 // first paint. The same "theme" key as the cluster page, so the choice follows the visitor across pages.
 import { prepaintAscii } from "./ascii/prepaint";
+import { columns } from "./ascii/tui";
 
 document.documentElement.classList.add("js");
-// ASCII mode (src/ascii), the site's hidden terminal look: a stored or linked choice applies before paint.
-prepaintAscii();
+// ASCII mode (src/ascii), the site's hidden terminal look: a stored or linked choice applies before paint,
+// and so does the grid's measure (src/tui), so the page does not jump when the module script runs.
+// The vLLM mock-up has no ASCII mode (src/vllm-demo.ts): its app keeps the normal look whatever the
+// stored choice, and a link there neither turns the mode on nor changes the choice.
+if (!location.pathname.startsWith("/work/vllm")) {
+  prepaintAscii();
+  if (document.documentElement.classList.contains("ascii")) columns();
+}
 
 try {
   const t = localStorage.getItem("theme");

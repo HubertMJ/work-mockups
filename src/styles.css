@@ -1419,3 +1419,26 @@ html.slide-out-backward body > :not(.site-header) {
 .pipeline span { color: var(--text-muted); font-size: 0.92rem; }
 .term { margin: 0; padding: 1rem 1.2rem; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm);
   background: #05070a; color: #c9d4c5; font: 0.82rem/1.5 var(--font-mono); white-space: pre; }
+
+/* /work/labs/: the port as an address. The lab's digits in the NAT routers' orange, the machine's in the
+   lab machines' green, as in the drawing below them. */
+.lp-anatomy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem; margin: 1.5rem 0 0.4rem;
+  font: 700 clamp(2.4rem, 8vw, 4.5rem)/1 var(--font-mono); letter-spacing: 0.02em; }
+.lp-host { color: var(--text-faint); font-weight: 500; font-size: 0.45em; }
+.lp-env, .lp-vm { padding: 0.12em 0.22em; border-radius: var(--radius-sm); border: 1.5px solid; }
+.lp-env { color: var(--attack); border-color: var(--attack); background: color-mix(in srgb, var(--attack) var(--role-tint), var(--surface)); }
+.lp-vm { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) var(--role-tint), var(--surface)); }
+.lp-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; font: 0.8rem var(--font-mono); color: var(--text-muted); }
+.lp-legend span::before { content: ""; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.45em; border-radius: 2px; vertical-align: -0.05em; }
+.lp-legend__env::before { background: var(--attack); }
+.lp-legend__vm::before { background: var(--accent); }
+.lp-roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 0.6rem; margin: 1.5rem 0; padding: 0; list-style: none; }
+.lp-roles li { display: flex; align-items: baseline; gap: 0.7rem; padding: 0.7rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.lp-roles b { font: 700 1.1rem var(--font-mono); color: var(--accent); }
+.lp-roles span { color: var(--text-muted); font-size: 0.92rem; }
+.lp-table-wrap { overflow-x: auto; margin: 1.5rem 0 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.lp-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.lp-table :is(th, td) { padding: 0.65rem 0.9rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+.lp-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.lp-table thead th { font: 600 0.72rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); background: var(--surface-2); }
+.lp-table tbody th { font-weight: 500; color: var(--text-muted); }

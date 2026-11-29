@@ -1,4 +1,4 @@
-// Builds src/ into dist/: content-hashed JS and CSS under dist/work/assets/, the three pages with the
+// Builds src/ into dist/: content-hashed JS and CSS under dist/work/assets/, the pages with the
 // hashed names and the architecture drawings substituted, and static/ copied in beside them.
 // Everything this image serves lives under the /work/ prefix (dist/work/...), so it never collides with
 // the landing site on the same origin: the Gateway routes /work/ here. The hashed names let nginx serve
@@ -22,6 +22,7 @@ const PAGES = [
   { src: "src/vllm.html", out: "work/vllm/index.html" },
   { src: "src/bridge.html", out: "work/bridge/index.html" },
   { src: "src/flota.html", out: "work/flota/index.html" },
+  { src: "src/labs.html", out: "work/labs/index.html" },
 ];
 
 /** src/diagram/work.ts's exports: bundled in memory and imported, so the pages and this script share the one model. */

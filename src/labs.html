@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training labs behind one address · Hubert Jabłoński</title>
+<meta name="description" content="Two hundred cloned training labs, each with the same addresses inside, reached from the office through one address: the port number says which lab and which machine, and two layers of NAT take it there. Built and run at work; described here without its configuration.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/work/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/work/assets/{{styles.css}}">
+<script src="/work/assets/{{theme.js}}"></script>
+<script type="module" src="/work/assets/{{work.js}}"></script>
+</head>
+<body data-banner="Lab ports">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="/" aria-label="Hubert Jabłoński, home">
+      <span class="brand__mark" aria-hidden="true">&gt;_</span>
+      <span class="brand__name">hubertjablon<span class="brand__dot">.</span>ski</span>
+    </a>
+    <nav class="site-nav" aria-label="Sections">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="https://github.com/HubertMJ" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </nav>
+    <div class="site-header__tools">
+      <button type="button" class="theme-toggle" id="theme-toggle" hidden aria-label="Switch theme">
+        <span class="theme-toggle__icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1" class="landing work-page">
+  <section class="hero landing-hero work-hero" id="top" aria-labelledby="page-title">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h1 id="page-title">Two hundred training labs behind one address</h1>
+      <p class="hero__lead">Every lab is a clone of a template: a domain controller, the SIEM, a Windows workstation and a mail server, with the same addresses inside every copy. A reservation tool builds them on demand. From the office they are all reached through one address, and from anywhere else through Guacamole in a browser. The port number says which lab and which machine, and two layers of NAT take the connection there, so nothing in the company's routing or its firewall changes when a lab is created or deleted.</p>
+      <p class="work-note">Designed, built and run at work on a Proxmox cluster with pfSense routers. The configuration isn't public: this is a description written for this site, with made-up addresses.</p>
+    </div>
+  </section>
+
+  <section class="section" id="port" aria-labelledby="port-title">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="eyebrow">The address</p>
+        <h2 id="port-title">The port is the address</h2>
+        <p class="section__lead">Lab number times one hundred, plus the machine's number. Nobody needs a table: whoever knows the rule can read any port.</p>
+      </header>
+      <div class="lp-anatomy" aria-label="Port 14302: lab 143, machine 02">
+        <span class="lp-host">lab-gw:</span><span class="lp-env">143</span><span class="lp-vm">02</span>
+      </div>
+      <div class="lp-legend" aria-hidden="true"><span class="lp-legend__env">lab · its VLAN</span><span class="lp-legend__vm">machine in the lab</span></div>
+      <ul class="lp-roles" role="list">
+        <li><b>01</b><span>domain controller</span></li>
+        <li><b>02</b><span>SIEM</span></li>
+        <li><b>03</b><span>Windows workstation</span></li>
+        <li><b>05</b><span>mail server</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="path" aria-labelledby="path-title">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="eyebrow">The way in</p>
+        <h2 id="path-title">Two NATs, each with one job</h2>
+      </header>
+      <figure class="wd-figure">
+        {{diagram.labs.wide}}
+        {{diagram.labs.narrow}}
+        {{diagram.labs.panel}}
+        <figcaption class="small">NNN is any lab's number and MM a machine's: the frames behind lab NNN are the other labs, each the same. Blue: the two ways in, from the office to the SIEM and from outside through a Cloudflare tunnel to the workstation's desktop. Orange: the two layers of NAT, the lab's edge router and each lab's own router. Green: one lab's machines, in its own VLAN. Violet and dashed: the other labs, reached the same way. Each step in more detail:</figcaption>
+      </figure>
+      <ol class="pipeline" role="list">
+        <li><strong>One address</strong><span>In the office or on the VPN, a trainee opens <code>lab-gw:NNN02</code> for the SIEM in lab NNN. The company firewall has one rule for every lab: TCP 10100 to 30009 to that address.</span></li>
+        <li><strong>Or a browser</strong><span>From outside, Guacamole opens a lab machine's desktop in the browser, the workstation on <code>NNN03</code>. It sits beside the edge router behind a Cloudflare tunnel and uses the same ports, so the internet never reaches the lab directly.</span></li>
+        <li><strong>NAT 1: which lab</strong><span>The edge router has ten forwards per lab. The first three digits pick the lab's router on the transit VLAN, and the port goes on unchanged.</span></li>
+        <li><strong>NAT 2: which machine</strong><span>Every lab's router has the same ten forwards, because every lab has the same addresses: the last two digits pick the host, <code>.02</code> for the SIEM, <code>.03</code> for the workstation.</span></li>
+        <li><strong>The way back</strong><span>Each router is the only gateway of what stands behind it, so replies return through both NATs. No route to two hundred overlapping networks exists anywhere.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="build" aria-labelledby="build-title">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="eyebrow">On demand</p>
+        <h2 id="build-title">How a lab is made</h2>
+        <p class="section__lead">The network is ready for all two hundred labs in advance: the forwards, the VLANs and a router in each. Making a lab only fills a free number with clones, so a reservation tool can do it without anyone touching the network.</p>
+      </header>
+      <ol class="pipeline" role="list">
+        <li><strong>Machine</strong><span>A template VM with its account, its domain, its slot in the lab (01 AD, 02 SIEM, 03 workstation, 05 mail) and how it is cloned: full, or linked to save disk.</span></li>
+        <li><strong>Environment</strong><span>Which machines a lab has. The usual one is all four; a performance test adds two servers, a product without mail leaves it out.</span></li>
+        <li><strong>Reservation type</strong><span>Which environment, how many labs at once (up to 32 for a training group) and for how long: two weeks, three months, or with no end for internal work.</span></li>
+        <li><strong>Reservation</strong><span>Someone picks a type and the dates under demo, training, internal, presale or external. The tool takes free lab numbers and clones each machine as VM <code>lab × 100 + slot</code> into the lab's VLAN, on one of the cluster's nodes.</span></li>
+        <li><strong>Hand-over</strong><span>Each lab comes with its own training account. Its owner can restart the whole lab or start, stop and restart one machine, and the reservation shows how many days it has left.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="numbering" aria-labelledby="numbering-title">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="eyebrow">One number everywhere</p>
+        <h2 id="numbering-title">Numbering instead of documentation</h2>
+        <p class="section__lead">The lab's number runs through every layer, so a script can build a lab from its number alone, and a fault can be traced without looking anything up.</p>
+      </header>
+      <div class="lp-table-wrap">
+        <table class="lp-table">
+          <thead><tr><th scope="col">Where</th><th scope="col">Rule</th><th scope="col">Example: lab 143, SIEM</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Port on the edge router</th><td><code>lab × 100 + machine</code></td><td><code>14302</code></td></tr>
+            <tr><th scope="row">VM ID in Proxmox</th><td><code>lab × 100 + machine</code></td><td><code>14302</code></td></tr>
+            <tr><th scope="row">The lab's VLAN</th><td><code>lab</code></td><td><code>143</code></td></tr>
+            <tr><th scope="row">The lab router's VM ID</th><td><code>90000 + lab − 100</code></td><td><code>90043</code></td></tr>
+            <tr><th scope="row">The lab router's WAN</th><td>always the transit VLAN</td><td><code>10</code></td></tr>
+            <tr><th scope="row">Host inside the lab</th><td><code>.machine</code></td><td><code>.02</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="why" aria-labelledby="why-title">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="eyebrow">Decisions</p>
+        <h2 id="why-title">Why it is built this way</h2>
+      </header>
+      <ul class="work-list">
+        <li><strong>Clones keep their addresses.</strong> A domain controller, its DNS and its certificates survive cloning only if nothing is renumbered. The labs keep identical networks; the VLAN and the lab's own router keep them apart.</li>
+        <li><strong>A port, not a name.</strong> Any TCP service works the same way: HTTPS to the SIEM, RDP to the workstation, SMTP to the mail server. No DNS record or certificate per lab.</li>
+        <li><strong>NAT in the lab, not at the edge.</strong> When the company moved to new firewalls, the 2000 forwards could have gone onto them. They stayed on the lab's own router: production carries one rule, and the lab changes without touching it.</li>
+        <li><strong>A router per lab.</strong> A lab can be cut off, reset or deleted on its own. Nothing a trainee does inside one lab reaches another.</li>
+        <li><strong>Two digits for the machine.</strong> The largest environment has four machines, so ten slots leave room and keep a port readable at a glance. The scheme grows without changing: the port range has room for about 650 labs, and a second address on the edge router would start another block.</li>
+        <li><strong>One port per machine.</strong> Each machine answers on the port for its main service. Desktops and shells go through Guacamole, which carries RDP and SSH itself, so no machine needs a second port.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="next" aria-labelledby="next-title">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="eyebrow">What is next</p>
+        <h2 id="next-title">What I would build next</h2>
+      </header>
+      <ul class="work-list">
+        <li><strong>Labs that never touch the switch.</strong> VXLAN between the cluster's nodes, with the lab's number as the network ID: a new lab becomes a software change only, and the numbering is no longer tied to free VLANs.</li>
+        <li><strong>One NAT instead of two.</strong> A pair of Linux routers with a routing table (VRF) per lab, in place of a small firewall VM in every lab: the port goes straight to its machine, and there are far fewer systems to keep up to date.</li>
+        <li><strong>Guacamole as the portal.</strong> The reservation tool creates a trainee's connections together with the lab and removes them when the reservation ends, with single sign-on in front: one page with everything the trainee needs, and access that ends on time by itself.</li>
+      </ul>
+      <p class="section__more"><a href="/#projects">Back to all projects</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <p><a href="/">All projects</a> · <a href="https://github.com/HubertMJ">GitHub</a></p>
+    <p class="small">No cookies, no trackers, no third-party requests.</p>
+  </div>
+</footer>
+</body>
+</html>

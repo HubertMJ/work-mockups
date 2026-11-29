@@ -37,7 +37,7 @@ describe.each(WORK_DIAGRAMS.map((d) => [d.id, d] as const))("the %s drawing", (_
 test("the markup: nodes are g[data-node] with a rect and a tip, edges are M/L paths, and no style attributes", () => {
   const all = workSvgs();
   const svgs = Object.fromEntries(Object.entries(all).filter(([k]) => !k.endsWith(".panel")));
-  expect(Object.keys(svgs).sort()).toEqual(["diagram.bridge.narrow", "diagram.bridge.wide", "diagram.fleets.narrow", "diagram.fleets.wide", "diagram.flota.narrow", "diagram.flota.wide", "diagram.vllm.narrow"]);
+  expect(Object.keys(svgs).sort()).toEqual(["diagram.bridge.narrow", "diagram.bridge.wide", "diagram.fleets.narrow", "diagram.fleets.wide", "diagram.flota.narrow", "diagram.flota.wide", "diagram.labs.narrow", "diagram.labs.wide", "diagram.vllm.narrow"]);
   // Under each drawing, the node panel: an entry for every box, with what its ASCII popup says.
   for (const d of WORK_DIAGRAMS) {
     const doc = new DOMParser().parseFromString(all[`diagram.${d.id}.panel`], "text/html");

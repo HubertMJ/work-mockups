@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// The image serves the /work/ pages only: three pages, their hashed assets under /work/assets/, a
+// The image serves the /work/ pages only: four pages, their hashed assets under /work/assets/, a
 // favicon, a redirect for /work/ itself and a health check. Each page says the system is real but its
 // code is not here, fits the screen, and shows no screenshot of anything.
 
@@ -9,6 +9,7 @@ test("each page loads, says what it is, fits the screen and carries no screensho
     ["/work/vllm/", "vLLM Deployment Manager", "A mock-up of a system I built and run. The real one isn't public"],
     ["/work/bridge/", "From a mention to a pull request", "Built and in daily use. The code isn't public: this is a description written for this site."],
     ["/work/flota/", "One screen for the whole fleet", "Built and used on a real project, then rewritten from scratch as a general tool."],
+    ["/work/labs/", "Two NATs, each with one job", "The configuration isn't public: this is a description written for this site, with made-up addresses."],
   ]) {
     const errors: string[] = [];
     page.on("console", (m) => {
@@ -39,7 +40,7 @@ test("the Flota page describes the channel between fleets and MultiAsk", async (
 // The Gateway sends /work/ to this image and everything else elsewhere: a page that loaded anything
 // outside /work/ would get another service's answer.
 test("every page loads its scripts, styles and fonts from /work/ only", async ({ page }) => {
-  for (const path of ["/work/vllm/", "/work/bridge/", "/work/flota/"]) {
+  for (const path of ["/work/vllm/", "/work/bridge/", "/work/flota/", "/work/labs/"]) {
     const local: string[] = [];
     page.on("request", (r) => {
       const u = new URL(r.url());

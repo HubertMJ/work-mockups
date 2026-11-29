@@ -33,7 +33,7 @@ describe("nginx.conf", () => {
   test("the redirect's target exists: the site's landing page names its Projects section #projects", () => {
     // The landing page is another repository's; its section id is what /#projects lands on. This repo's
     // own pages link to it the same way.
-    for (const page of ["vllm", "bridge", "flota"]) expect(readFileSync(join(root, "src", `${page}.html`), "utf8"), page).toContain('href="/#projects"');
+    for (const page of ["vllm", "bridge", "flota", "labs"]) expect(readFileSync(join(root, "src", `${page}.html`), "utf8"), page).toContain('href="/#projects"');
   });
 });
 

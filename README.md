@@ -9,6 +9,7 @@ the real code and there is no screenshot of the real thing.
 | `/work/vllm/` | Multi-GPU LLM deployment manager: a full-page, clickable mock-up that runs in the browser on made-up data, with an About drawer and its architecture drawing |
 | `/work/bridge/` | Git forge ⇄ AI agent bridge: how it works, with its pipeline drawn |
 | `/work/flota/` | Flota: a fleet of AI coding sessions for one project, with its wiring drawn |
+| `/work/labs/` | Training labs behind one address: the port as the address and the two NATs, with the way in drawn |
 | `/work/` | 302 to `/#projects`: the landing page's Projects section is the index of these pages |
 | `/work` | 301 to `/work/` (both redirects are paths, never `:8080`) |
 | `/work/assets/*` | content-hashed scripts, styles and fonts, cached for a year |
@@ -20,10 +21,10 @@ answers 404 there. The Gateway routes `/work/` here.
 
 ## Layout
 
-- `src/vllm.html`, `src/bridge.html`, `src/flota.html`: the pages, with `{{…}}` placeholders the build fills.
+- `src/vllm.html`, `src/bridge.html`, `src/flota.html`, `src/labs.html`: the pages, with `{{…}}` placeholders the build fills.
 - `src/vllm/demo/`: the vLLM mock-up. The rules (admission, eviction, the reservation planner, the
   analytics) are pure functions over one state; the views draw from it.
-- `src/diagram/work.ts`: the three architecture drawings, as data and markup, in the same visual
+- `src/diagram/work.ts`: the architecture drawings, as data and markup, in the same visual
   language as the landing page's "The way in" (`src/diagram/markup.ts` holds the shared helpers), and
   their traffic: the routes a dot runs, generated at build time into `work-traffic.css`.
 - `src/ascii/`: the site's hidden ASCII mode, an identical copy of hubertjablon.ski's `src/ascii/`.

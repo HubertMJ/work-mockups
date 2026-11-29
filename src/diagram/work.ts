@@ -48,7 +48,7 @@ export interface WLayout {
 }
 
 export interface WDiagram {
-  id: "vllm" | "bridge" | "flota" | "fleets";
+  id: "vllm" | "bridge" | "flota" | "fleets" | "labs";
   title: string;
   desc: string;
   nodes: WNode[];
@@ -512,7 +512,134 @@ const FLOTA: WDiagram = {
   layouts: [flotaWide(), flotaNarrow()],
 };
 
-export const WORK_DIAGRAMS: WDiagram[] = [VLLM, BRIDGE, FLOTA, FLEETS];
+// ---------- training labs behind one address (double NAT) ----------
+
+// Two ways in that meet at the lab's edge router: from the office or the VPN through the company firewall,
+// and from anywhere through a Cloudflare tunnel to Guacamole, which stands beside the edge router. Then
+// the lab routers on one transit VLAN (NAT 2, which machine) and, inside a lab, its machines. The lab is
+// any lab, NNN, not one in particular: its frame is the front of a stack, and the other labs' routers
+// hang off the edge router dashed. The office way ends at the SIEM (MM = 02), Guacamole's at the
+// workstation's desktop (MM = 03).
+function labsWide(): WLayout {
+  const top = 40;
+  const row = 140;
+  const B: Record<string, Box> = {
+    remote: bx(16, top, 156),
+    tunnel: bx(232, top, 160),
+    guac: bx(462, top, 166),
+    user: bx(16, row, 156),
+    firewall: bx(232, row, 160),
+    edge: bx(462, row, 166),
+    envLab: bx(704, row, 180),
+    envMore: bx(704, 270, 180),
+    ad: bx(952, 66, 200),
+    sv: bx(952, row, 200),
+    w10: bx(952, 226, 200),
+    mail: bx(952, 312, 200),
+  };
+  const side = 560;
+  const drop = 870;
+  const turn = 252;
+  return {
+    view: "wide",
+    width: 1190,
+    height: 392,
+    boxes: B,
+    zones: [
+      { box: bx(694, 100, 200, 236), title: "TRANSIT", sub: "VLAN 10" },
+      // The other labs, behind lab NNN: every one the same.
+      { box: bx(956, 14, 224, 348), title: "", sub: "" },
+      { box: bx(948, 22, 224, 348), title: "", sub: "" },
+      { box: bx(940, 30, 224, 348), title: "LAB NNN", sub: "VLAN NNN" },
+    ],
+    edges: [
+      across(B.remote, B.tunnel, "HTTPS"),
+      across(B.tunnel, B.guac, "tunnel"),
+      down(B.guac, B.edge, "NNN03", 500),
+      across(B.user, B.firewall, "NNN02"),
+      across(B.firewall, B.edge, "allowed"),
+      across(B.edge, B.envLab, "→ NNN"),
+      across(B.envLab, B.sv, ".02", undefined, { at: [917, cy(B.sv) - 8] }),
+      path([[drop, B.envLab.y + B.envLab.h + GAP], [drop, turn], [B.w10.x - GAP, turn]], ".03", [917, turn - 8], "middle"),
+      path([[side, B.edge.y + B.edge.h + GAP], [side, cy(B.envMore)], [B.envMore.x - GAP, cy(B.envMore)]], "101xx…300xx", [(side + B.envMore.x - GAP - HEAD) / 2, cy(B.envMore) - 8], "middle", { dashed: true }),
+    ],
+  };
+}
+
+function labsNarrow(): WLayout {
+  // The two ways in side by side, the office on the left and the remote one on the right, meeting at the
+  // edge router; then one column down to lab NNN's router, and the lab's machines two by two under it:
+  // the workstation under the router's left half and the SIEM under its right, so both arrows go
+  // straight down. The other labs' routers fold into lab NNN's.
+  const x = 80;
+  const w = 200;
+  const B: Record<string, Box> = {
+    user: bx(14, 16, 158),
+    firewall: bx(14, 100, 158),
+    remote: bx(188, 16, 158),
+    tunnel: bx(188, 100, 158),
+    guac: bx(188, 184, 158),
+    edge: bx(x, 290, w),
+    envLab: bx(x, 408, w),
+    w10: bx(14, 532, 158),
+    sv: bx(188, 532, 158),
+    ad: bx(14, 602, 158),
+    mail: bx(188, 602, 158),
+  };
+  return {
+    view: "narrow",
+    width: 360,
+    height: 676,
+    boxes: B,
+    folded: ["envMore"],
+    zones: [
+      { box: bx(6, 372, 348, 100), title: "TRANSIT", sub: "VLAN 10" },
+      { box: bx(6, 496, 348, 170), title: "LAB NNN", sub: "" },
+    ],
+    edges: [
+      down(B.user, B.firewall, "NNN02"),
+      down(B.firewall, B.edge, "allowed"),
+      down(B.remote, B.tunnel, "HTTPS"),
+      down(B.tunnel, B.guac, "tunnel"),
+      down(B.guac, B.edge, "NNN03"),
+      // The labels above the zone each line enters, clear of its dashed frame.
+      down(B.edge, B.envLab, "→ NNN", undefined, { at: [cx(B.edge) + 8, 362] }),
+      down(B.envLab, B.w10, ".03", 100, { at: [108, 488] }),
+      down(B.envLab, B.sv, ".02", 260, { at: [268, 488] }),
+    ],
+  };
+}
+
+const LABS: WDiagram = {
+  id: "labs",
+  title: "One address, two NATs, two hundred labs",
+  desc:
+    "Two ways in meet at the lab's edge router. NNN is a lab's number and MM a machine's, so port NNN02 is the SIEM in lab NNN. " +
+    "From the office or the VPN a person connects to one address on such a port, and the company firewall lets ports 10100 to " +
+    "30009 through. From anywhere else a person opens Guacamole in the browser through a Cloudflare tunnel, and Guacamole " +
+    "connects to the same edge router on the same ports, for example NNN03 for the workstation's desktop. The edge router reads " +
+    "the first three digits and forwards the connection, port unchanged, to lab NNN's router on a shared transit VLAN. That " +
+    "router reads the last two digits and forwards it to the machine in the lab's own VLAN: 01 the domain controller, 02 the " +
+    "SIEM, 03 a Windows workstation, 05 the mail server. Every lab is a clone with the same addresses inside; the VLAN and its " +
+    "router keep the labs apart.",
+  nodes: [
+    { id: "remote", label: "Remote trainee", sub: "a browser, anywhere", role: "path", tip: "A customer or a trainer outside the company: no VPN, no client, only a browser." },
+    { id: "tunnel", label: "Cloudflare Tunnel", sub: "no inbound port", role: "path", tip: "The lab dials out to Cloudflare; nothing on the company's edge listens for the internet." },
+    { id: "guac", label: "Guacamole", sub: "RDP in a browser", role: "path", tip: "Opens RDP or SSH to a lab machine and shows it in the browser, through the same edge router and ports." },
+    { id: "user", label: "Trainee", sub: "office or VPN", role: "path", tip: "Opens one address with a port; the port alone says which lab and which machine." },
+    { id: "firewall", label: "Company firewall", sub: "one rule", role: "path", tip: "One rule lets TCP 10100 to 30009 through to the lab; nothing changes here when a lab comes or goes." },
+    { id: "edge", label: "Edge router", sub: "NAT 1 · which lab", role: "project", tip: "2000 port forwards, ten per lab: the first three digits pick the lab's router, the port stays as it is." },
+    { id: "envLab", label: "Router, lab NNN", sub: "NAT 2 · which machine", role: "project", tip: "Every lab has a router of its own with the same ten forwards: the last two digits pick the machine." },
+    { id: "envMore", label: "Other lab routers", sub: "101 to 300, one each", role: "lab", tip: "Room for 200 labs, a router ready in each; about 150 are in use at a time." },
+    { id: "ad", label: ".01 AD", sub: "domain controller", role: "site", tip: "Cloned with the domain intact: the lab's addresses never change, so nothing in AD breaks." },
+    { id: "sv", label: ".02 SIEM", sub: "the product", role: "site", tip: "What the trainee came for: port NNN02 lands here, in whichever lab NNN is." },
+    { id: "w10", label: ".03 Workstation", sub: "Windows 10", role: "site", tip: "A domain-joined workstation that produces the events the training is about; Guacamole opens its desktop on NNN03." },
+    { id: "mail", label: ".05 Mail", sub: "SMTP · IMAP", role: "site", tip: "The lab's own mail, for alerts and phishing scenarios, never the company's." },
+  ],
+  layouts: [labsWide(), labsNarrow()],
+};
+
+export const WORK_DIAGRAMS: WDiagram[] = [VLLM, BRIDGE, FLOTA, FLEETS, LABS];
 
 // ---------- markup ----------
 
@@ -557,6 +684,13 @@ export const ROUTES: Record<WDiagram["id"], string[][]> = {
     ["beta", "spool", "askCourier", "multiask", "owner"],
     ["owner", "multiask", "spool", "betaCourier", "beta"],
     ["alphaGuard", "alphaSections"],
+  ],
+  // A lab's SIEM from the office, its workstation's desktop from outside through Guacamole, then the edge
+  // router's forwards to the other labs.
+  labs: [
+    ["user", "firewall", "edge", "envLab", "sv"],
+    ["remote", "tunnel", "guac", "edge", "envLab", "w10"],
+    ["edge", "envMore"],
   ],
 };
 /** Units a dot covers per second, the shortest run and the rest before the next route starts. */

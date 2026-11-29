@@ -13,6 +13,7 @@ const PAGES: { path: string; id: string; open?: boolean; first: string; tip: str
   { path: "/work/flota/", id: "flota", first: "Merger", tip: "One session merges" },
   // The same page's second drawing: many fleets' managers on the channel, and MultiAsk.
   { path: "/work/flota/", id: "fleets", first: "Channel", tip: "A shared directory" },
+  { path: "/work/labs/", id: "labs", first: "Edge", tip: "2000 port forwards" },
 ];
 
 const openAbout = async (page: Page) => {

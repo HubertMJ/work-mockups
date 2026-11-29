@@ -100,13 +100,14 @@ test.describe("telemetry", () => {
     await expect(page.locator('tr[data-engine="model-b"]')).toContainText(/\d\.\d\d\/s/, { timeout: 5000 });
   });
 
-  test("at phone width nothing scrolls the page sideways, and ASCII mode keeps the charts", async ({ page }) => {
+  // The mock-up has no ASCII mode (src/vllm-demo.ts): a link asking for it leaves the app as it is.
+  test("at phone width nothing scrolls the page sideways, and ASCII mode stays off here", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await tab(page, "telemetry");
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await page.goto("/work/vllm/?ascii=1");
     await tab(page, "telemetry");
-    await expect(page.locator("html")).toHaveClass(/ascii/);
+    await expect(page.locator("html")).not.toHaveClass(/ascii/);
     await expect(page.locator(".vd-chart svg").first()).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
   });

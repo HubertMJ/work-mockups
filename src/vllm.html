@@ -10,11 +10,10 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="/work/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/work/assets/{{styles.css}}">
-<link rel="stylesheet" href="/work/assets/{{vllm.css}}">
 <script src="/work/assets/{{theme.js}}"></script>
 <script type="module" src="/work/assets/{{vllm-demo.js}}"></script>
 </head>
-<body class="vd-page">
+<body class="vd-page" data-banner="">
 <a class="skip-link" href="#main">Skip to the mock-up</a>
 
 <header class="vd-sitebar">
@@ -40,7 +39,7 @@
     <h3>What it does</h3>
     <p>Each model runs as its own vLLM engine in a container, and clients see one OpenAI-compatible endpoint: they name a model in <code>model</code> and a stopped one starts on demand. An operator decides which card a model lives on, how long a context it serves and whether it may be stopped to make room. External jobs book a model for a time window and can count on the memory being there.</p>
 
-    <figure class="wd-figure" data-title="the system">
+    <figure class="wd-figure">
       {{diagram.vllm.narrow}}
       {{diagram.vllm.panel}}
       <figcaption class="vd-faint">Blue: a request's path. Green: the manager. Orange: Docker. Violet: the planner.</figcaption>

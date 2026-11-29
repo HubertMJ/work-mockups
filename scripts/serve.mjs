@@ -1,5 +1,5 @@
 // Serves dist/ on http://127.0.0.1:4173 for local viewing and the e2e tests. Static files only; the
-// pages live at /work/vllm/, /work/bridge/ and /work/flota/. It answers like nginx.conf: /work/ itself
+// pages live at /work/vllm/, /work/bridge/, /work/flota/ and /work/labs/. It answers like nginx.conf: /work/ itself
 // redirects to the landing page's projects (302 /#projects), the bare /work to /work/ (301), /healthz
 // says ok, and every other path
 // (the landing page, /cluster/, /lab/) belongs to other images on the same origin and is a 404 here.

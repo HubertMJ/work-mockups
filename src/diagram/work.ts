@@ -531,7 +531,7 @@ function labsWide(): WLayout {
     firewall: bx(232, row, 160),
     edge: bx(462, row, 166),
     envLab: bx(704, row, 180),
-    envMore: bx(704, 270, 180),
+    envMore: bx(704, 270, 150),
     ad: bx(952, 66, 200),
     sv: bx(952, row, 200),
     w10: bx(952, 226, 200),
@@ -546,7 +546,7 @@ function labsWide(): WLayout {
     height: 392,
     boxes: B,
     zones: [
-      { box: bx(694, 100, 200, 236), title: "TRANSIT", sub: "VLAN 10" },
+      { box: bx(694, 100, 200, 256), title: "TRANSIT", sub: "VLAN 10" },
       // The other labs, behind lab NNN: every one the same.
       { box: bx(956, 14, 224, 348), title: "", sub: "" },
       { box: bx(948, 22, 224, 348), title: "", sub: "" },
@@ -559,8 +559,11 @@ function labsWide(): WLayout {
       across(B.user, B.firewall, "NNN02"),
       across(B.firewall, B.edge, "allowed"),
       across(B.edge, B.envLab, "→ NNN"),
+      // Every machine its line from lab NNN's router: .02 straight across, .01 up and .03 and .05 down its right side.
+      path([[drop, B.envLab.y - GAP], [drop, cy(B.ad)], [B.ad.x - GAP, cy(B.ad)]], ".01", [917, cy(B.ad) - 8], "middle"),
       across(B.envLab, B.sv, ".02", undefined, { at: [917, cy(B.sv) - 8] }),
       path([[drop, B.envLab.y + B.envLab.h + GAP], [drop, turn], [B.w10.x - GAP, turn]], ".03", [917, turn - 8], "middle"),
+      path([[drop, B.envLab.y + B.envLab.h + GAP], [drop, cy(B.mail)], [B.mail.x - GAP, cy(B.mail)]], ".05", [917, cy(B.mail) - 8], "middle"),
       path([[side, B.edge.y + B.edge.h + GAP], [side, cy(B.envMore)], [B.envMore.x - GAP, cy(B.envMore)]], "101xx…300xx", [(side + B.envMore.x - GAP - HEAD) / 2, cy(B.envMore) - 8], "middle", { dashed: true }),
     ],
   };
@@ -568,9 +571,9 @@ function labsWide(): WLayout {
 
 function labsNarrow(): WLayout {
   // The two ways in side by side, the office on the left and the remote one on the right, meeting at the
-  // edge router; then one column down to lab NNN's router, and the lab's machines two by two under it:
-  // the workstation under the router's left half and the SIEM under its right, so both arrows go
-  // straight down. The other labs' routers fold into lab NNN's.
+  // edge router; then one column down to lab NNN's router, and the lab's machines under it, one a row.
+  // Every machine its line from the router: out of its right side, down a trunk at the right, and in
+  // from the right, so no line crosses a machine. The other labs' routers fold into lab NNN's.
   const x = 80;
   const w = 200;
   const B: Record<string, Box> = {
@@ -581,20 +584,23 @@ function labsNarrow(): WLayout {
     guac: bx(188, 184, 158),
     edge: bx(x, 290, w),
     envLab: bx(x, 408, w),
-    w10: bx(14, 532, 158),
-    sv: bx(188, 532, 158),
-    ad: bx(14, 602, 158),
-    mail: bx(188, 602, 158),
+    ad: bx(x, 532, w),
+    sv: bx(x, 602, w),
+    w10: bx(x, 672, w),
+    mail: bx(x, 742, w),
   };
+  const trunk = 340;
+  const out = B.envLab.x + B.envLab.w;
+  const to = (m: Box, label: string): WEdge => path([[out, cy(B.envLab)], [trunk, cy(B.envLab)], [trunk, cy(m)], [m.x + m.w + GAP, cy(m)]], label, [(m.x + m.w + GAP + HEAD + trunk) / 2, cy(m) - 8], "middle");
   return {
     view: "narrow",
     width: 360,
-    height: 676,
+    height: 818,
     boxes: B,
     folded: ["envMore"],
     zones: [
       { box: bx(6, 372, 348, 100), title: "TRANSIT", sub: "VLAN 10" },
-      { box: bx(6, 496, 348, 170), title: "LAB NNN", sub: "" },
+      { box: bx(6, 496, 348, 312), title: "LAB NNN", sub: "" },
     ],
     edges: [
       down(B.user, B.firewall, "NNN02"),
@@ -602,10 +608,12 @@ function labsNarrow(): WLayout {
       down(B.remote, B.tunnel, "HTTPS"),
       down(B.tunnel, B.guac, "tunnel"),
       down(B.guac, B.edge, "NNN03"),
-      // The labels above the zone each line enters, clear of its dashed frame.
+      // The label above the zone the line enters, clear of its dashed frame.
       down(B.edge, B.envLab, "→ NNN", undefined, { at: [cx(B.edge) + 8, 362] }),
-      down(B.envLab, B.w10, ".03", 100, { at: [108, 488] }),
-      down(B.envLab, B.sv, ".02", 260, { at: [268, 488] }),
+      to(B.ad, ".01"),
+      to(B.sv, ".02"),
+      to(B.w10, ".03"),
+      to(B.mail, ".05"),
     ],
   };
 }
@@ -630,7 +638,7 @@ const LABS: WDiagram = {
     { id: "firewall", label: "Company firewall", sub: "one rule", role: "path", tip: "One rule lets TCP 10100 to 30009 through to the lab; nothing changes here when a lab comes or goes." },
     { id: "edge", label: "Edge router", sub: "NAT 1 · which lab", role: "project", tip: "2000 port forwards, ten per lab: the first three digits pick the lab's router, the port stays as it is." },
     { id: "envLab", label: "Router, lab NNN", sub: "NAT 2 · which machine", role: "project", tip: "Every lab has a router of its own with the same ten forwards: the last two digits pick the machine." },
-    { id: "envMore", label: "Other lab routers", sub: "101 to 300, one each", role: "lab", tip: "Room for 200 labs, a router ready in each; about 150 are in use at a time." },
+    { id: "envMore", label: "Other routers", sub: "labs 101 to 300", role: "lab", tip: "Room for 200 labs, a router ready in each; about 150 are in use at a time." },
     { id: "ad", label: ".01 AD", sub: "domain controller", role: "site", tip: "Cloned with the domain intact: the lab's addresses never change, so nothing in AD breaks." },
     { id: "sv", label: ".02 SIEM", sub: "the product", role: "site", tip: "What the trainee came for: port NNN02 lands here, in whichever lab NNN is." },
     { id: "w10", label: ".03 Workstation", sub: "Windows 10", role: "site", tip: "A domain-joined workstation that produces the events the training is about; Guacamole opens its desktop on NNN03." },

@@ -11,12 +11,13 @@ import { setupThemeToggle } from "./lib/theme-toggle";
 import { mountHero } from "./hero/base";
 import { bridgeScene } from "./hero/bridge";
 import { flotaScene } from "./hero/flota";
+import { labsScene } from "./hero/labs";
 
 document.documentElement.classList.add("js");
 setupThemeToggle();
 // The hero holds the page's system, drawn and moving, beside the title (src/hero).
 const hero = document.querySelector<HTMLElement>(".work-hero[data-hero]");
-const scenes = { bridge: bridgeScene, flota: flotaScene } as const;
+const scenes = { bridge: bridgeScene, flota: flotaScene, labs: labsScene } as const;
 const scene = hero ? scenes[hero.dataset.hero as keyof typeof scenes] : undefined;
 const wrap = hero?.querySelector<HTMLElement>(":scope > .wrap");
 setupAscii("", { cell: CELL, background: false, grid: ".work-note, .term, .wd-figure, .pipeline li", extras: scene && wrap ? (still) => mountHero({ mode: "hero", host: wrap }, scene(), hero!.dataset.hero!, still) : undefined });

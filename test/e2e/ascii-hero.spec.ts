@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// The heroes of bridge and Flota in ASCII mode (src/hero; the vLLM page has none, its mock-up is its
+// The heroes of bridge, Flota and the labs page in ASCII mode (src/hero; the vLLM page has none, its mock-up is its
 // picture): each page's system drawn in characters and moving. Layout: beside the title where the
 // screen is wide (flush with the column's right edge), under it where it is not, never on a
 // phone; on the cell grid, never past the viewport's edge. Motion: 30 frames a second while on screen,
@@ -12,6 +12,7 @@ const WIDTHS: [number, number][] = [[360, 780], [390, 844], [1024, 768], [1440, 
 const PAGES = [
   { name: "bridge", path: "/work/bridge/", words: ["mention", "queue", "run", "reply"], log: [/\d\d:\d\d:\d\d +webhook +#\d+ @agent · signed · queued/, /\d\d:\d\d:\d\d +worker +run-[0-9a-f]{4} · own checkout · tests ✓/, /\d\d:\d\d:\d\d +bridge +PR #\d+ → #\d+ · answered/] },
   { name: "flota", path: "/work/flota/", words: ["plan", "sections", "merge", "main"], log: [/\d\d:\d\d:\d\d +pm +3 tasks → api · ui · docs/, /\d\d:\d\d:\d\d +merger +3 branches rebased · tests ✓/, /\d\d:\d\d:\d\d +main +[0-9a-f]{6} merged/] },
+  { name: "labs", path: "/work/labs/", words: ["port", "which lab", "which machine", "back"], log: [/\d\d:\d\d:\d\d +edge +:\d{5} → lab \d{3} · port unchanged/, /\d\d:\d\d:\d\d +lab \d{3} +:\d{5} → \.\d\d (AD|SIEM|W10|mail)/, /\d\d:\d\d:\d\d +reply +\.\d\d → you · back through both NATs/] },
 ] as const;
 
 const frames = (page: Page) => page.evaluate(() => performance.getEntriesByName("hero").length);

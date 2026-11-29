@@ -101,6 +101,7 @@ for (const p of PAGES) {
   });
 
   test(`the ${p.id} drawing is redrawn in ASCII mode, with a box's words popping up beside it`, async ({ page }) => {
+    test.skip(p.id === "vllm", "the vLLM mock-up has no ASCII mode");
     await page.goto(`${p.path}?ascii=1`);
     await expect(page.locator("html")).toHaveClass(/ascii/);
     if (p.open) await openAbout(page);

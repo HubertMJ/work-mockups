@@ -1,4 +1,4 @@
-/* The /work/ description pages (bridge, Flota) in ASCII mode (html.ascii): the grid itself and
+/* The /work/ description pages (bridge, Flota, labs) in ASCII mode (html.ascii): the grid itself and
  * everything every page shares is src/ascii/tui.css, imported first; here only what these pages have:
  * the note under the title, the terminals, the figures with their drawings, the pipeline's steps and
  * the lists. Every width in cells, every height and gap in rows. Linked after styles.css, so a rule
@@ -69,3 +69,29 @@ html.ascii .work-list strong { color: var(--accent); }
 html.ascii .prose p { max-width: calc(80 * var(--cw)); color: var(--text); margin: 0; }
 html.ascii .section__more { margin: calc(2 * var(--row)) 0 0; }
 html.ascii .section__more a::before { content: "← "; }
+
+/* ---------- the labs page (src/labs.html): the port, the machines' slots, the numbering ---------- */
+/* The port set large on whole cells: three cells a character, three rows tall; the lab's digits in
+ * the routers' orange and the machine's in green, as in the drawing and the hero, with no box of
+ * their own. */
+html.ascii .lp-anatomy { gap: 0; margin: calc(2 * var(--row)) 0 0; font: 700 calc(var(--cell) * 3) / calc(3 * var(--row)) var(--font-mono); letter-spacing: 0; }
+html.ascii .lp-host { font-size: var(--cell); line-height: calc(3 * var(--row)); color: var(--text-faint); }
+html.ascii :is(.lp-env, .lp-vm) { padding: 0; border: 0; border-radius: 0; background: none; }
+html.ascii .lp-legend { gap: 0 calc(4 * var(--cw)); margin: var(--row) 0 0; font-size: var(--cell); line-height: var(--row); }
+html.ascii .lp-legend span::before { content: "■ "; width: auto; height: auto; margin: 0; border-radius: 0; background: none; }
+html.ascii .lp-legend__env::before { color: var(--attack); }
+html.ascii .lp-legend__vm::before { color: var(--accent); }
+/* The machines' slots as a list on the grid: the number in green, the machine after it. */
+html.ascii .lp-roles { display: grid; gap: 0 calc(4 * var(--cw)); margin: calc(2 * var(--row)) 0 0; padding: 0; grid-template-columns: repeat(auto-fill, calc(24 * var(--cw))); }
+html.ascii .lp-roles li { display: block; padding: 0; border: 0; border-radius: 0; background: none; font-size: var(--cell); line-height: var(--row); }
+html.ascii .lp-roles b { font: 700 var(--cell) / var(--row) var(--font-mono); color: var(--accent); }
+html.ascii .lp-roles b::after { content: " "; }
+html.ascii .lp-roles span { display: inline; font-size: var(--cell); color: var(--text-muted); }
+/* The numbering as a table on cells: no borders of its own, a row a line, a rule under the head. */
+html.ascii .lp-table-wrap { margin: var(--row) 0; border: 0; border-radius: 0; overflow-x: auto; }
+html.ascii .lp-table { font-size: var(--cell); line-height: var(--row); }
+html.ascii .lp-table :is(th, td) { padding: 0 calc(2 * var(--cw)) 0 0; border: 0; font-size: var(--cell); line-height: var(--row); }
+html.ascii .lp-table thead th { background: none; color: var(--text-faint); border-bottom: 0; }
+html.ascii .lp-table code { white-space: nowrap; }
+html.ascii .lp-anatomy :is(.lp-env, .lp-vm) { font-size: inherit; line-height: inherit; }
+html.ascii .lp-legend span::before { content: "■\00a0"; }

@@ -282,9 +282,10 @@ export interface Scene {
   done(): void;
 }
 
-/** Where the picture goes: beside a description page's title (`hero`: the hero's .wrap) or in the
- * mock-up's top right (`app`: the app's root, the picture placed before `before` when it is under). */
-export type Where = { mode: "hero"; host: HTMLElement } | { mode: "app"; host: HTMLElement; before: Element };
+/** Where the picture goes: beside a description page's title (`hero`: the hero's .wrap), in the
+ * mock-up's top right (`app`: the app's root, the picture placed before `before` when it is under), or
+ * in the normal look, the mode off (`card`: the hero's card, which the page's stylesheet places). */
+export type Where = { mode: "hero" | "card"; host: HTMLElement } | { mode: "app"; host: HTMLElement; before: Element };
 
 const TYPE_CPS = 60, REST = 6;
 const clock = (d: Date): string => [d.getHours(), d.getMinutes(), d.getSeconds()].map((x) => String(x).padStart(2, "0")).join(":");
@@ -329,7 +330,14 @@ export function mountHero(where: Where, scene: Scene, name: string, still: boole
     const total = Math.floor(gridWidth() / CELL_W);
     const cols = parseInt(cs.getPropertyValue("--cols")) || 40, fig = parseInt(cs.getPropertyValue("--fig")) || 40;
     let W: number, H: number, measure: number;
-    if (where.mode === "hero") {
+    if (where.mode === "card") {
+      // Beside the words on a desktop and under them on a tablet, 48 columns in both (pages.css); not
+      // on a phone.
+      side = false;
+      W = 48;
+      H = Math.round((W * 5) / 16);
+      measure = matchMedia("(min-width: 760px)").matches ? 96 : 0;
+    } else if (where.mode === "hero") {
       // Beside the words from 1440 px (180 cells: the column's 120 and room either side of it), 64
       // columns flush with the column's right edge, the words keeping to the rest less two of gap
       // (hero.css). Under the words otherwise, and smaller.
@@ -356,7 +364,7 @@ export function mountHero(where: Where, scene: Scene, name: string, still: boole
     el.hidden = !side && measure < 60;
     // The caption keeps its row under a small picture: the box as wide as the caption needs (40
     // columns, never more than the measure), the picture its own W.
-    el.style.setProperty("--hero-w", `${(side ? W : Math.min(measure, Math.max(W, 40))) * CELL_W}px`);
+    el.style.setProperty("--hero-w", `${(side || where.mode === "card" ? W : Math.min(measure, Math.max(W, 40))) * CELL_W}px`);
     el.style.setProperty("--hero-sw", `${W * CELL_W}px`);
     el.style.setProperty("--hero-h", `${H * ROW_H}px`);
     host.style.setProperty("--hero-rows", side ? String(H + 4) : "0");

@@ -21,6 +21,18 @@ const scenes = { bridge: bridgeScene, flota: flotaScene, labs: labsScene } as co
 const scene = hero ? scenes[hero.dataset.hero as keyof typeof scenes] : undefined;
 const wrap = hero?.querySelector<HTMLElement>(":scope > .wrap");
 setupAscii("", { cell: CELL, background: false, grid: ".work-note, .term, .wd-figure, .pipeline li", extras: scene && wrap ? (still) => mountHero({ mode: "hero", host: wrap }, scene(), hero!.dataset.hero!, still) : undefined });
+// The same picture in the normal look, in a card beside the words (owner decision 2026-10-31): mounted
+// while the mode is off, taken away the moment it comes on (setupAscii then mounts its own), and back
+// when it goes off again.
+const root = document.documentElement, slot = document.getElementById("hero-scene");
+let offCard: (() => void) | null = null;
+const syncCard = (): void => {
+  const want = !!scene && !!slot && !root.classList.contains("ascii");
+  if (want && !offCard) offCard = mountHero({ mode: "card", host: slot }, scene(), hero!.dataset.hero!, matchMedia("(prefers-reduced-motion: reduce)").matches);
+  else if (!want && offCard) { offCard(); offCard = null; }
+};
+new MutationObserver(syncCard).observe(root, { attributes: true, attributeFilter: ["class"] });
+syncCard();
 // The drawings: pointing at a box, tapping or focusing it shows its details under the drawing.
 mountNodePanels();
 // A greeting for whoever opens the console, with the commit this image was built from.

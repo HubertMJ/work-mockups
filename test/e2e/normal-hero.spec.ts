@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// The heroes of bridge and Flota in the normal look (the mode off; src/hero, mounted by src/work.ts in
+// The heroes of bridge, Flota and the labs page in the normal look (the mode off; src/hero, mounted by src/work.ts in
 // the hero's card; the vLLM page has none): beside the words on a desktop, under them on a tablet, not
 // on a phone; never past the viewport's edge; its words readable in both themes; the same motion as in
 // ASCII mode (30 frames a second on screen, none off screen or paused, one still frame under reduced
@@ -10,6 +10,7 @@ import { expect, test, type Page } from "@playwright/test";
 const PAGES = [
   { name: "bridge", path: "/work/bridge/", words: ["mention", "queue", "run", "reply"] },
   { name: "flota", path: "/work/flota/", words: ["plan", "sections", "merge", "main"] },
+  { name: "labs", path: "/work/labs/", words: ["port", "which lab", "which machine", "back"] },
 ] as const;
 const frames = (page: Page) => page.evaluate(() => performance.getEntriesByName("hero").length);
 const desktopOnly = () => test.skip(test.info().project.name !== "desktop", "the desktop profile");
